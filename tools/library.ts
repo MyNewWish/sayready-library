@@ -1,10 +1,8 @@
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { buildRelease } from './build.ts'
-import { checkLibrary } from './check.ts'
 import { placeOf } from './places.ts'
-import { lastRelease, NotRight, publish } from './publish.ts'
+import { NotRight, prepare, publish } from './publish.ts'
 import { verify, waitForRelease } from './verify.ts'
 
 const HELP = `Usage:
@@ -17,21 +15,16 @@ The folder is "library" if you don't give one. A place is a folder for releases,
 
 async function main(): Promise<number> {
   const { values, positionals: [command, given] } = parseArgs({ allowPositionals: true, options: { last: { type: 'string' }, to: { type: 'string' } } })
+  const folder = given ?? 'library'
+  const say = (line: string) => console.log(line)
   if (command === 'check') {
-    const last = values.last ? await lastRelease(placeOf(values.last)) : null
-    const library = checkLibrary(given ?? 'library', last?.release ?? null)
-    const { errors, warnings, packages } = library
-    warnings.forEach(warning => console.log(`Warning: ${warning}`))
-    if (errors.length > 0) throw new NotRight(errors)
-    buildRelease(library, last?.release ?? null) // some limits only show when everything is packed
-    console.log(`Everything is right: ${packages.length} Scenes${values.last ? last ? `, compared with release ${last.number}` : '. There is no release yet' : ''}`)
+    const { library, number, release } = await prepare(folder, values.last ? placeOf(values.last) : null, say)
+    say(`Everything is right: ${library.packages.length} Scenes${values.last ? `. Release ${number} would have ${release.files.size} files` : ''}`)
     return 0
   }
   if (command === 'build' && values.to) {
-    const last = values.last ? await lastRelease(placeOf(values.last)) : null
-    const library = checkLibrary(given ?? 'library', last?.release ?? null)
-    if (library.errors.length > 0) throw new NotRight(library.errors)
-    const { files } = buildRelease(library, last?.release ?? null)
+    if (values.last) await prepare(folder, placeOf(values.last), () => {})
+    const { library, release: { files } } = await prepare(folder, null, say)
     writeBuild(values.to, files)
     for (const { scene } of library.packages) {
       const sizeOf = (end = '') => readable(files.get(`${scene.id}-${scene.version}${end}.sayready`)!.length).padStart(8)
@@ -43,10 +36,10 @@ async function main(): Promise<number> {
   }
   if (command === 'publish' && values.to) {
     const place = placeOf(values.to)
-    const release = await publish(given ?? 'library', place, line => console.log(line))
+    const release = await publish(folder, place, say)
     if (!place.address) return 0
-    if (release) await waitForRelease(place.address, release.files.get('index.json')!)
-    return verifyAt(place.address)
+    if (release) await waitForRelease(place.address, release.index)
+    return verifyAt(place.address, release ? place.addressOf!(release.number, '') : undefined)
   }
   if (command === 'verify' && given) {
     return verifyAt(given)
@@ -64,8 +57,8 @@ function writeBuild(folder: string, files: Map<string, Buffer>) {
   for (const [name, file] of files) writeFileSync(join(folder, name), file)
 }
 
-async function verifyAt(address: string): Promise<number> {
-  const problems = await verify(address)
+async function verifyAt(address: string, only?: string): Promise<number> {
+  const problems = await verify(address, fetch, only)
   problems.forEach(problem => console.error(problem))
   if (problems.length === 0) console.log(`Every package at ${address} fits its size and checksum`)
   return problems.length === 0 ? 0 : 1

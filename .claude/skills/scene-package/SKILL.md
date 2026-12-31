@@ -29,7 +29,7 @@ Done when `npm run check` passes **and** the user has seen every Sentence with i
 
 ## 3. Choose the voices with the user
 
-Show `python tools/voices.py list`. Suggest a set with both accents and both genders, at most 10. Each voice becomes its own download of about 25 KB for each Sentence, and users load only one, so more voices cost files and not the user's data. A release holds 1,000 files.
+Show `python tools/voices.py list`. Suggest a set with both accents and both genders, at most 10. Each voice becomes its own download of about 25 KB for each Sentence, and users load only one, so more voices don't cost the user more data.
 
 A voice that isn't in the list is added first. This writes its model, name, accent, gender, license and source into `library/voices.json`, and makes its preview:
 
@@ -74,7 +74,7 @@ Done when `npm run check -- --last github:MyNewWish/sayready-library` passes.
 | Contents | parts, number of Sentences, level |
 | Voices kept | names and accents |
 | Voices left out | each with the Sentence and what was heard |
-| Whole library | number of Scenes, files (of 1,000) and size |
+| Whole library | number of Scenes, voices and files, and size |
 
 Say that you can't hear the sounds, and name two or three for the user to play, and the preview of each new voice.
 

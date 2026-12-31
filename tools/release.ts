@@ -5,42 +5,27 @@ import { readLibrary, type Library, type LibraryFile } from './read-library.ts'
 import { readPackage } from './read-package.ts'
 import { problemOfSound } from './sound.ts'
 
-/** A release as files next to each other. */
+/** Files by their name. */
 export type Release = { files: Map<string, Buffer> }
-/** One published file and what is in it. */
-export type Published = { name: string, content: Map<string, Buffer> }
-/** What the last release had, for comparing. */
-export type LastRelease = Release & { packages: Map<string, { version: number, scene: Published, voices: Map<string, Published> }>, removed: string[] }
+/** What the last release says about itself. Its other files aren't needed, because the same content always has the same checksum. */
+export type LastRelease = { library: Library, removed: string[], files: Release['files'] }
 
 export const sha256 = (data: Uint8Array) => createHash('sha256').update(data).digest('hex')
-/** File names in a release are next to its index, so any address will do for reading it. */
-export const ANY = 'https://release.invalid/'
+/** The address of a release that isn't online. */
+export const NOWHERE = 'https://release.invalid/'
 
-/** Reads a release from [folder]. Throws if anything in it doesn't fit, because the next one is built from it. */
-export function readRelease(folder: string): LastRelease {
-  const files = new Map<string, Buffer>()
+/** Reads the index and removed.json in [folder]. [address] is where this index will always be. */
+export function readRelease(folder: string, address: string): LastRelease {
   const load = (name: string) => {
-    if (!existsSync(join(folder, name))) throw new Error(`The release is not complete: ${name} is missing`)
-    const file = readFileSync(join(folder, name))
-    files.set(name, file)
-    return file
+    if (!existsSync(join(folder, name))) throw new Error(`The last release is not complete: ${name} is missing`)
+    return readFileSync(join(folder, name))
   }
-  const read = readLibrary(load('index.json'), { address: `${ANY}index.json`, official: true })
-  if (read.answer === 'refused') throw new Error(`The release is damaged: index.json: ${read.problems[0]!.message}`)
-  for (const { entry, where, message } of read.leftOut) throw new Error(`The release is damaged: index.json: packages[${entry}].${where}: ${message}`)
-  const nameOf = (file: LibraryFile) => file.address.slice(ANY.length)
-  for (const { file, problemOf } of filesOf(read.library)) {
-    const problem = problemOf(load(nameOf(file)))
-    if (problem) throw new Error(`The release is damaged: ${nameOf(file)}: ${problem}`)
-  }
-  const published = (file: LibraryFile): Published => {
-    const inside = readPackage(files.get(nameOf(file))!)
-    return { name: nameOf(file), content: inside.answer === 'ok' ? inside.files : new Map() }
-  }
-  const packages: LastRelease['packages'] = new Map(read.library.packages.map(entry =>
-    [entry.id, { version: entry.version, scene: published(entry), voices: new Map(entry.voices.map(voice => [voice.id, published(voice)])) }]))
-  const { ids } = JSON.parse(load('removed.json').toString()) as { ids: string[] }
-  return { files, packages, removed: ids }
+  const files = new Map(['index.json', 'removed.json'].map(name => [name, load(name)]))
+  const read = readLibrary(files.get('index.json')!, { address, official: true })
+  if (read.answer === 'refused') throw new Error(`The last release is damaged: index.json: ${read.problems[0]!.message}`)
+  for (const { entry, where, message } of read.leftOut) throw new Error(`The last release is damaged: index.json: packages[${entry}].${where}: ${message}`)
+  const { ids } = JSON.parse(files.get('removed.json')!.toString()) as { ids: string[] }
+  return { library: read.library, removed: ids, files }
 }
 
 /** Every file that the index names, and what doesn't fit between it and its entry. */

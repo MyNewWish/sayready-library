@@ -1,40 +1,45 @@
 import type { CheckedLibrary, CheckedPackage } from './check.ts'
 import { FORMAT } from './fields.ts'
-import { MOST_INDEX_BYTES, readLibrary } from './read-library.ts'
+import { MOST_INDEX_BYTES, readLibrary, type LibraryFile } from './read-library.ts'
 import { given } from './read-package.ts'
-import { ANY, filesOf, sha256, type LastRelease, type Release } from './release.ts'
+import { filesOf, NOWHERE, sha256, type Release } from './release.ts'
 import { writeZip } from './zip.ts'
 
 /**
- * Makes a whole release from a checked library: the index, a preview of each voice, and for each Scene a package without a
- * voice and one with each voice. Unchanged packages are the files of the [last] release.
+ * Makes the index, a preview of each voice, and for each Scene a package without a voice and one with each voice.
+ *
+ * Without [addressOf], the result is the complete library, and the index names the files next to it. With it, files that were
+ * published before aren't made again: the index leads to them where they are, and to the new ones at the address of their name.
  */
-export function buildRelease(library: CheckedLibrary, last: LastRelease | null): Release {
+export function buildRelease(library: CheckedLibrary, addressOf?: (name: string) => string): Release {
   const files = new Map<string, Buffer>()
-  /** Adds a file, and gives what the index says about it. */
-  const add = (name: string, file: Buffer) => {
+  /** Adds a file if it's needed, and gives what the index says about it. */
+  const add = (name: string, make: () => Buffer, published: LibraryFile | undefined): File => {
+    if (published && addressOf) return { url: published.address, size: published.size, sha256: published.sha256! }
     if (files.has(name)) throw new Error(`Two files would have the name ${name}`)
+    const file = make()
     files.set(name, file)
-    return { url: name, size: file.length, sha256: sha256(file) }
+    return { url: addressOf?.(name) ?? name, size: file.length, sha256: sha256(file) }
   }
   const packages = library.packages.map(checked => {
     const { id, version } = checked.scene
-    const pack = (name: string, { files, unchanged }: CheckedPackage['withoutVoice']) => add(name, unchanged ? last!.files.get(unchanged)! : writeZip(files))
+    const pack = (name: string, { files, published }: CheckedPackage['withoutVoice']) => add(name, () => writeZip(files), published)
     return entryOf(checked, pack(`${id}-${version}.sayready`, checked.withoutVoice),
       [...checked.withVoice].map(([voice, variant]) => ({ id: voice, ...pack(`${id}-${version}-${voice}.sayready`, variant) })))
   })
-  const voices = library.voices.map(({ id, name, accent, gender, preview }) =>
-    ({ id, name, accent, gender, preview: add(`voice-${id}.m4a`, preview) }))
+  const voices = library.voices.map(({ id, name, accent, gender, preview, published }) =>
+    ({ id, name, accent, gender, preview: add(`voice-${id}.m4a`, () => preview, published) }))
   const index = Buffer.from(JSON.stringify({
     type: 'sayready-library', format: FORMAT, name: library.name, categories: library.categories, voices, packages,
   }, null, 1) + '\n')
   if (index.length > MOST_INDEX_BYTES) throw new Error('index.json is larger than 5 MB')
 
-  const read = readLibrary(index, { address: `${ANY}index.json`, official: true })
+  const addressInRelease = addressOf ?? (name => NOWHERE + name)
+  const read = readLibrary(index, { address: addressInRelease('index.json'), official: true })
   if (read.answer === 'refused' || read.leftOut.length > 0 || read.library.voices.length !== voices.length) throw new Error('index.json breaks the rules of the format')
-  for (const { file, problemOf } of filesOf(read.library)) {
-    const name = file.address.slice(ANY.length)
-    const problem = problemOf(files.get(name)!)
+  const problems = new Map(filesOf(read.library).map(({ file, problemOf }) => [file.address, problemOf]))
+  for (const [name, file] of files) {
+    const problem = problems.get(addressInRelease(name))!(file)
     if (problem) throw new Error(`${name}: ${problem}`)
   }
   files.set('index.json', index)

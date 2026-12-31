@@ -235,7 +235,7 @@ The check in the library's repository refuses a package that breaks one of these
 
 - `level`, `category`, `purpose`, `description`, `author` and `license` are required.
 - 3 to 12 Sentences in each part; each has at most 25 words and ends in `.`, `?` or `!`.
-- `url` is always relative, and is only the file name.
+- `url` is the full address in the release that the file came with. A release only has files that are new, so its index also leads to older releases, and an older index still works later. That is why no release is ever deleted.
 - No two packages with the same title.
 - An `id` that was removed is never used again.
 - A published version never changes. Any change of the text or of a voice, or removing a voice, needs a higher `version`. A new voice doesn't, because nothing changes for those who have the Scene.

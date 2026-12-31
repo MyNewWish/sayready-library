@@ -13,7 +13,9 @@ Scenes for practicing spoken English, one folder each in `library/scenes`. Insta
 - `main` and `release` change only through pull requests. `release` is what users get
 - Pushing, merging and publishing each need the user's yes at that moment. A yes to one isn't a yes to the next
 - Voices need a license that allows sharing, also commercially. Kokoro has one; most Piper voices, Edge TTS and cloned voices of real people don't
-- The address of the latest release is built into the app, so the repository keeps its name and gets releases only from the Publish action
+- The address of the latest release is built into the app, so the repository keeps its name and gets releases only from the Publish action. Each release has only new files and its index leads to older ones, so every release stays for ever
+
+- A test holds the checksum of a packed Scene. If it fails, the packing changed, and every published package would count as changed: undo that, not the test
 
 ## Before a commit
 

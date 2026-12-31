@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { after, beforeEach, test } from 'node:test'
 import { folderPlace, gitHubPlace, type Place } from '../tools/places.ts'
 import { publish } from '../tools/publish.ts'
@@ -260,19 +260,13 @@ test('publishing again without a change makes no release, also after new line en
   assert.deepEqual(readdirSync(releases), ['release-1'])
 })
 
-test('unchanged packages are taken byte by byte from the last release', () => {
+test('the same content always gives the same file, so that a checksum tells whether something changed', () => {
   assertOk(publishNow())
-  // the same package, but with a comment in the zip, as another version of this program could have packed it
-  const name = 'at-the-station-1.sayready'
-  const other = Buffer.concat([release(1)[name]!.subarray(0, -2), Buffer.from([3, 0]), Buffer.from('old')])
-  writeFileSync(join(releases, 'release-1', name), other)
-  const index = JSON.parse(release(1)['index.json']!.toString())
-  Object.assign(index.packages[0], { size: other.length, sha256: createHash('sha256').update(other).digest('hex') })
-  writeFileSync(join(releases, 'release-1', 'index.json'), JSON.stringify(index))
-  addScene('in-the-taxi', { version: 2, title: 'In a taxi' })
+  // Never change this value: then every published package would count as changed
+  assert.equal(createHash('sha256').update(release(1)['at-the-station-1.sayready']!).digest('hex'), '80e72af18d91dc0d21282ba170cec5f6f51ab4a90de8a387c2617041ab8afb3a')
+  addScene('in-the-taxi', { version: 2 })
   assertOk(publishNow())
-  assert.deepEqual(Object.keys(release(2)), ['at-the-station-1.sayready', 'in-the-taxi-2.sayready', 'index.json', 'removed.json'])
-  assert.deepEqual(release(2)[name], other)
+  assert.deepEqual(release(2)['at-the-station-1.sayready'], release(1)['at-the-station-1.sayready'])
 })
 
 test('a changed package needs a higher version', () => {
@@ -306,11 +300,13 @@ test('a removed package has to be in removed.json, and stays there', () => {
   assertRefused(check(), 'removed.json: ', '"in-the-taxi"')
 })
 
-test('a damaged last release stops everything', () => {
+test('a last release that is not right stops everything', () => {
   assertOk(publishNow())
-  writeFileSync(join(releases, 'release-1', 'in-the-taxi-1.sayready'), 'damaged')
   addScene('at-the-station', { version: 2 })
-  assertRefused(publishNow(), 'in-the-taxi-1.sayready')
+  writeFileSync(join(releases, 'release-1', 'index.json'), '{ "type": "sayready-library", "format": 1, "name": "Test", "packages": [{}] }')
+  assertRefused(publishNow(), 'index.json')
+  rmSync(join(releases, 'release-1', 'index.json'))
+  assertRefused(publishNow(), 'index.json is missing')
   assert.deepEqual(readdirSync(releases), ['release-1'])
 })
 
@@ -329,18 +325,6 @@ test('if a step fails, the last release stays the latest and no draft is left', 
   }
   assertOk(publishNow())
   assert.deepEqual(readdirSync(releases), ['release-1', 'release-2'])
-})
-
-test('it warns from 800 files, and refuses more than fit in a release', () => {
-  const add = (from: number, to: number) => { for (let i = from; i < to; i++) addScene(`scene-${i}`) }
-  add(2, 797)
-  assert.doesNotMatch(check().output, /1,000 files/)
-  add(797, 798)
-  const warned = check()
-  assertOk(warned)
-  assert.match(warned.output, /798 Scenes.*800 files.*1,000 files/s)
-  add(798, 999)
-  assertRefused(check(), '1,000 files')
 })
 
 test('verify finds a release whose files do not fit', async () => {
@@ -385,42 +369,111 @@ test('verify wants HTTPS for the address and every redirect', async () => {
   for (const address of Object.keys(redirects)) assert.match((await verify(address, online)).join(), /HTTPS/)
 })
 
-/** GitHub with one release, which keeps only what `gh` would. */
+/** GitHub, as far as `gh` shows it. */
 function fakeGitHub(loseAnswerOf?: string) {
-  const releases = new Map([['library-1', { isDraft: false, assets: [] as { name: string, size: number }[] }]])
+  const releases = new Map<string, { isDraft: boolean, files: Map<string, Buffer> }>()
+  const published = () => [...releases].filter(([, { isDraft }]) => !isDraft)
   const place = gitHubPlace('owner/repository', async args => {
     const [group, action, tag = ''] = args
-    if (group === 'api') return args.includes('--jq') ? 'library-1' : '{}'
+    if (group === 'api') {
+      if (!args.includes('--jq')) return '{}'
+      if (published().length === 0) throw Object.assign(new Error('gh failed'), { stderr: 'gh: Not Found (HTTP 404)' })
+      return published().at(-1)![0]
+    }
     const release = releases.get(tag)
     if (action === 'list') return JSON.stringify([...releases].map(([tagName, { isDraft }]) => ({ tagName, isDraft })))
-    if (action === 'create') releases.set(tag, { isDraft: args.includes('--draft'), assets: [] })
-    if (action === 'upload') release!.assets.push(...args.slice(5).map(path => ({ name: path.split(/[\\/]/).at(-1)!, size: readFileSync(path).length })))
-    if (action === 'view') return JSON.stringify(release)
+    if (action === 'create') releases.set(tag, { isDraft: args.includes('--draft'), files: new Map() })
+    if (action === 'upload') for (const path of args.slice(5)) release!.files.set(basename(path), readFileSync(path))
+    if (action === 'view') return JSON.stringify({ isDraft: release!.isDraft, assets: [...release!.files].map(([name, file]) => ({ name, size: file.length })) })
     if (action === 'edit') release!.isDraft = !args.includes('--draft=false')
     if (action === 'delete') releases.delete(tag)
+    if (action === 'download') {
+      const folder = args[args.indexOf('--dir') + 1]!
+      for (const [name, file] of release!.files) if (args.includes(name)) writeFileSync(join(folder, name), file)
+    }
     if (action === loseAnswerOf) throw new Error('connection lost')
     return ''
   })
-  // the last release comes from a folder, because there is no real download
-  return { releases, place: { ...place, latest: async () => null, draft: () => place.draft(2) } }
+  /** What a browser gets, also from older releases. */
+  const load = async (url: string, { method = 'GET' } = {}) => {
+    const [, tag, name] = /^https:\/\/github\.com\/owner\/repository\/releases\/(?:download\/([^/]+)|latest\/download)\/(.+)$/.exec(url)!
+    const file = releases.get(tag ?? published().at(-1)![0])?.files.get(name!)
+    asked.push(`${method} ${tag ?? 'latest'}/${name}`)
+    return !file ? new Response(null, { status: 404 }) : new Response(method === 'HEAD' ? null : new Uint8Array(file), { headers: { 'content-length': String(file.length) } })
+  }
+  const asked: string[] = []
+  return { releases, place, load, asked, names: (tag: string) => [...releases.get(tag)!.files.keys()].sort() }
 }
+const latest = 'https://github.com/owner/repository/releases/latest/download/index.json'
 
 test('on GitHub, a release is a draft until all files are there', async () => {
-  const { releases, place } = fakeGitHub()
+  const { releases, place, names } = fakeGitHub()
   await publish(library, place, () => {})
-  assert.deepEqual([...releases.keys()], ['library-1', 'library-2'])
-  assert.equal(releases.get('library-2')!.isDraft, false)
-  assert.deepEqual(releases.get('library-2')!.assets.map(a => a.name).sort(), ['at-the-station-1.sayready', 'in-the-taxi-1.sayready', 'index.json', 'removed.json'])
+  assert.equal(releases.get('library-1')!.isDraft, false)
+  assert.deepEqual(names('library-1'), ['at-the-station-1.sayready', 'in-the-taxi-1.sayready', 'index.json', 'removed.json'])
+})
+
+test('on GitHub, a new release has only new files, and its index leads to the others in older releases', async () => {
+  addVoices(heart, emma)
+  speakTaxi([heart])
+  const { place, load, names, asked } = fakeGitHub()
+  await publish(library, place, () => {})
+  speakTaxi([heart, emma])
+  await publish(library, place, () => {})
+  assert.deepEqual(names('library-2'), ['in-the-taxi-1-model-emma.sayready', 'index.json', 'removed.json', 'voice-model-emma.m4a'])
+  addScene('at-the-station', { version: 2 })
+  await publish(library, place, () => {})
+  assert.deepEqual(names('library-3'), ['at-the-station-2.sayready', 'index.json', 'removed.json'])
+
+  const index = JSON.parse(await (await load(latest)).text())
+  const at = 'https://github.com/owner/repository/releases/download'
+  assert.equal(index.packages[0].url, `${at}/library-3/at-the-station-2.sayready`)
+  assert.equal(index.packages[1].url, `${at}/library-1/in-the-taxi-1.sayready`)
+  assert.deepEqual(index.packages[1].voices.map((v: { url: string }) => v.url), [`${at}/library-1/in-the-taxi-1-model-heart.sayready`, `${at}/library-2/in-the-taxi-1-model-emma.sayready`])
+  assert.deepEqual(index.voices.map((v: { preview: { url: string } }) => v.preview.url), [`${at}/library-1/voice-model-heart.m4a`, `${at}/library-2/voice-model-emma.m4a`])
+  assert.deepEqual(await verify(latest, load), [])
+
+  // an older list still works
+  assert.deepEqual(await verify(`${at}/library-1/index.json`, load), [])
+  // without a change there is no release
+  assert.equal(await publish(library, place, () => {}), null)
+  // after publishing, old files only need to be there
+  asked.length = 0
+  assert.deepEqual(await verify(latest, load, `${at}/library-3/`), [])
+  assert.deepEqual(asked.filter(request => request.startsWith('GET')), ['GET latest/index.json', 'GET library-3/at-the-station-2.sayready'])
+  assert.equal(asked.filter(request => request.startsWith('HEAD')).length, 5)
+})
+
+test('an older release that was deleted is noticed', async () => {
+  const { place, releases, load } = fakeGitHub()
+  await publish(library, place, () => {})
+  addScene('at-the-station', { version: 2 })
+  await publish(library, place, () => {})
+  releases.delete('library-1')
+  assert.match((await verify(latest, load, 'https://github.com/owner/repository/releases/download/library-2/')).join(), /library-1\/in-the-taxi-1\.sayready: the server answers 404/)
+})
+
+test('one release on GitHub has at most 1,000 files, but the library can have more', async () => {
+  const { place, releases, names } = fakeGitHub()
+  for (let i = 2; i < 998; i++) addScene(`scene-${i}`)
+  await publish(library, place, () => {})
+  assert.equal(names('library-1').length, 1000)
+  for (let i = 998; i < 1010; i++) addScene(`scene-${i}`)
+  await publish(library, place, () => {})
+  assert.equal(names('library-2').length, 14)
+  for (const scene of readdirSync(join(library, 'scenes'))) addScene(scene, { version: 2 })
+  await assert.rejects(publish(library, place, () => {}), /1,012 files.*1,000/)
+  assert.equal(releases.size, 2)
 })
 
 test('on GitHub, a failed upload leaves no draft', async () => {
   const { releases, place } = fakeGitHub('upload')
   await assert.rejects(publish(library, place, () => {}), /connection lost/)
-  assert.deepEqual([...releases.keys()], ['library-1'])
+  assert.deepEqual([...releases.keys()], [])
 })
 
 test('on GitHub, a release that is online is never deleted, also if the answer to publishing got lost', async () => {
   const { releases, place } = fakeGitHub('edit')
   await assert.rejects(publish(library, place, () => {}), /connection lost/)
-  assert.equal(releases.get('library-2')?.isDraft, false)
+  assert.equal(releases.get('library-1')?.isDraft, false)
 })

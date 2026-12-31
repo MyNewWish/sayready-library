@@ -1,11 +1,12 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { basename, join } from 'node:path'
+import { join } from 'node:path'
 import { Fields, GENDERS, isId, LEVELS, parseJson, wordsIn } from './fields.ts'
 import { Refused, type Problem } from './problems.ts'
-import { readCategory, type Category } from './read-library.ts'
+import { readCategory, type Category, type LibraryFile } from './read-library.ts'
 import { readPackageFiles, type ScenePackage, type Voice } from './read-package.ts'
-import type { LastRelease, Published } from './release.ts'
+import { sha256, type LastRelease } from './release.ts'
 import { problemOfSound } from './sound.ts'
+import { writeZip } from './zip.ts'
 
 export type CheckedPackage = {
   scene: ScenePackage
@@ -16,16 +17,15 @@ export type CheckedPackage = {
 type Variant = {
   /** Ready to be packed, so the same on every computer. */
   files: Map<string, Buffer>
-  /** The name of the file in the last release that has the same content. */
-  unchanged?: string
+  size: number
+  sha256: string
+  /** The same file in the last release or an older one. */
+  published?: LibraryFile
 }
 /** A voice in voices.json. Users don't see the model, but its name for the voice and the license are needed to make sounds. */
-export type KnownVoice = { id: string, name: string, accent: string, gender: string, preview: Buffer }
+export type KnownVoice = { id: string, name: string, accent: string, gender: string, preview: Buffer, published?: LibraryFile }
 export type CheckedLibrary = { name: string, categories: Category[], removed: string[], voices: KnownVoice[], packages: CheckedPackage[], errors: string[], warnings: string[] }
 
-/** GitHub's limit for a release. */
-const MOST_FILES = 1000
-const MANY_FILES = 800
 const IGNORED = ['.DS_Store', 'Thumbs.db', 'desktop.ini']
 const REQUIRED = ['purpose', 'description', 'author', 'license'] as const
 
@@ -89,17 +89,19 @@ export function checkLibrary(folder: string, last: LastRelease | null): CheckedL
       if (missing.length > 0 && Object.keys(words.sentences).length > 0) warnings.push(`${at}/translations/${language}.json: ${missing.length} Sentences have no meaning yet: ${missing.map(s => s.id).join(', ')}`)
     }
 
-    const before = last?.packages.get(id)
-    const variant = (voice: Voice | null, published: Published | undefined): Variant => {
-      const ready = readyToPack(onlyVoice(read.files, voice))
-      return { files: ready, ...(published && haveSameContent(ready, readyToPack(published.content)) ? { unchanged: published.name } : {}) }
+    const before = last?.library.packages.find(entry => entry.id === id)
+    const variant = (voice: Voice | null, published: LibraryFile | undefined): Variant => {
+      const files = readyToPack(onlyVoice(read.files, voice))
+      const packed = writeZip(files)
+      const about = { size: packed.length, sha256: sha256(packed) }
+      return { files, ...about, ...(published?.sha256 === about.sha256 ? { published } : {}) }
     }
-    const withoutVoice = variant(null, before?.scene)
-    const withVoice = new Map(scene.voices.map(voice => [voice.id, variant(voice, before?.voices.get(voice.id))]))
+    const withoutVoice = variant(null, before)
+    const withVoice = new Map(scene.voices.map(voice => [voice.id, variant(voice, before?.voices.find(other => other.id === voice.id))]))
     // a new voice changes nothing for those who have the Scene, so it needs no higher version
     const changed = !before ? [] : [
-      ...(withoutVoice.unchanged ? [] : ['the text']),
-      ...[...before.voices.keys()].filter(voice => !withVoice.get(voice)?.unchanged).map(voice => `voice "${voice}"`),
+      ...(withoutVoice.published ? [] : ['the text']),
+      ...before.voices.filter(voice => !withVoice.get(voice.id)?.published).map(voice => `voice "${voice.id}"`),
     ]
     if (before && scene.version <= before.version && (changed.length > 0 || scene.version < before.version)) error(at, {
       file: 'package.json', where: 'version', message: `${changed.join(' and ') || 'the package'} changed after version ${before.version} was published, so it needs version ${before.version + 1} or higher`,
@@ -107,13 +109,12 @@ export function checkLibrary(folder: string, last: LastRelease | null): CheckedL
     packages.push({ scene, withoutVoice, withVoice })
   }
 
-  for (const id of last?.packages.keys() ?? []) if (!ids.includes(id) && !removed.includes(id)) error('removed.json', { message: `"${id}" was published and its folder is gone, so its id must be here` })
+  for (const { id } of last?.library.packages ?? []) if (!ids.includes(id) && !removed.includes(id)) error('removed.json', { message: `"${id}" was published and its folder is gone, so its id must be here` })
   for (const id of last?.removed ?? []) if (!removed.includes(id)) error('removed.json', { message: `"${id}" was here in the last release and must stay` })
-  const voices = known.filter(({ id }) => packages.some(checked => checked.withVoice.has(id)))
-  const count = 2 + voices.length + packages.reduce((sum, checked) => sum + 1 + checked.withVoice.size, 0) // 2 for index.json and removed.json
-  const about1000 = `${ids.length} Scenes with their voices need ${count} files, and a GitHub release has at most 1,000 files`
-  if (count > MOST_FILES) errors.push(`${basename(folder)}: ${about1000}`)
-  else if (count >= MANY_FILES) warnings.push(about1000)
+  const voices = known.filter(({ id }) => packages.some(checked => checked.withVoice.has(id))).map(voice => {
+    const published = last?.library.voices.find(other => other.id === voice.id)?.preview
+    return published?.sha256 === sha256(voice.preview) ? { ...voice, published } : voice
+  })
   return { name, categories, removed, voices, packages, errors, warnings }
 }
 
@@ -243,6 +244,3 @@ function readyToPack(files: Map<string, Buffer>): Map<string, Buffer> {
     return [name, name.endsWith('.json') ? Buffer.from(JSON.stringify(parseJson(data), null, 2) + '\n') : data]
   }))
 }
-
-const haveSameContent = (a: Map<string, Buffer>, b: Map<string, Buffer>) =>
-  a.size === b.size && [...a].every(([name, data]) => b.get(name)?.equals(data))

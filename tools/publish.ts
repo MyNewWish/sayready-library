@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { buildRelease } from './build.ts'
-import { checkLibrary } from './check.ts'
+import { checkLibrary, type CheckedLibrary } from './check.ts'
 import type { Place } from './places.ts'
 import { readRelease, type LastRelease, type Release } from './release.ts'
 
@@ -15,24 +15,30 @@ export class NotRight extends Error {
   }
 }
 
-export async function lastRelease(place: Place): Promise<{ number: number, release: LastRelease } | null> {
-  const latest = await place.latest()
-  return latest && { number: latest.number, release: readRelease(latest.folder) }
+type Prepared = { number: number, last: LastRelease | null, library: CheckedLibrary, release: Release }
+
+/** Checks the library in [folder] and makes everything that its next release in [place] needs. Without [place], the complete library. */
+export async function prepare(folder: string, place: Place | null, say: (line: string) => void): Promise<Prepared> {
+  const latest = await place?.latest()
+  const last = latest ? readRelease(latest.folder, latest.address) : null
+  const number = (latest?.number ?? 0) + 1
+  const library = checkLibrary(folder, last)
+  library.warnings.forEach(warning => say(`Warning: ${warning}`))
+  if (library.errors.length > 0) throw new NotRight(library.errors)
+  const release = buildRelease(library, place?.addressOf && (name => place.addressOf!(number, name)))
+  const count = release.files.size
+  if (count > (place?.mostFiles ?? Infinity)) throw new NotRight([`${folder}: the next release would have ${count.toLocaleString('en-US')} files, but at most ${place!.mostFiles!.toLocaleString('en-US')} fit. Publish a part of the changes first`])
+  return { number, last, library, release }
 }
 
 /** Checks the library in [folder] and makes it the latest release in [place]. Null if nothing changed since the last one. */
-export async function publish(folder: string, place: Place, say: (line: string) => void): Promise<Release | null> {
-  const last = await lastRelease(place)
-  const library = checkLibrary(folder, last?.release ?? null)
-  library.warnings.forEach(warning => say(`Warning: ${warning}`))
-  if (library.errors.length > 0) throw new NotRight(library.errors)
-  const release = buildRelease(library, last?.release ?? null)
-  if (last && isSame(release, last.release)) {
-    say(`Nothing changed since release ${last.number}`)
+export async function publish(folder: string, place: Place, say: (line: string) => void): Promise<{ number: number, index: Buffer } | null> {
+  const { number, last, library, release } = await prepare(folder, place, say)
+  if (last && [...last.files].every(([name, file]) => release.files.get(name)?.equals(file))) {
+    say(`Nothing changed since release ${number - 1}`)
     return null
   }
 
-  const number = (last?.number ?? 0) + 1
   const ready = mkdtempSync(join(tmpdir(), 'library-next-'))
   try {
     for (const [name, file] of release.files) writeFileSync(join(ready, name), file)
@@ -49,10 +55,7 @@ export async function publish(folder: string, place: Place, say: (line: string) 
   } finally {
     rmSync(ready, { recursive: true, force: true })
   }
-  const packed = library.packages.filter(checked => [checked.withoutVoice, ...checked.withVoice.values()].some(variant => !variant.unchanged))
-  say(`Release ${number} has ${library.packages.length} Scenes, ${packed.length} of them new or changed${packed.length > 0 ? `: ${packed.map(p => p.scene.id).join(', ')}` : ''}`)
-  return release
+  const packed = library.packages.filter(checked => [checked.withoutVoice, ...checked.withVoice.values()].some(variant => !variant.published))
+  say(`Release ${number} has ${release.files.size} files, and leads to ${library.packages.length} Scenes, ${packed.length} of them new or changed${packed.length > 0 ? `: ${packed.map(p => p.scene.id).join(', ')}` : ''}`)
+  return { number, index: release.files.get('index.json')! }
 }
-
-const isSame = (a: Release, b: Release) =>
-  a.files.size === b.files.size && [...a.files].every(([name, file]) => b.files.get(name)?.equals(file))

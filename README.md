@@ -59,11 +59,11 @@ It uses the stricter rules of this library, which `FORMAT.md` lists at its end.
 
 ## Publish
 
-Only for MyNewWish, and only from the branch `release`: merge `main` into `release` with a pull request, then **Actions > Publish > Run workflow** with that branch. It checks everything, packs what is new or changed, takes all other packages unchanged from the last release, and uploads to a draft. The draft becomes the latest release only when everything is there. Then it loads the library from its address and compares every size and checksum:
+Only for MyNewWish, and only from the branch `release`: merge `main` into `release` with a pull request, then **Actions > Publish > Run workflow** with that branch. It checks everything, packs what is new or changed, and uploads only these to a draft. The new index leads to all other files where they are, in older releases. The draft becomes the latest release only when everything is there. Then it loads the new files from their address and compares size and checksum, and looks whether the older ones are still there:
 
 `https://github.com/MyNewWish/sayready-library/releases/latest/download/index.json`
 
-Installed apps use this address, so this repository is never renamed or deleted, and only this action makes releases in it. A release holds at most 1,000 files, so about 98 Scenes with 9 voices each; the check warns from 800 files.
+Installed apps use this address, so this repository is never renamed or deleted, **no release is ever deleted**, and only this action makes releases. One release holds at most 1,000 new files, and the library can have more than that.
 
 ## Work on the tools
 
