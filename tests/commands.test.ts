@@ -383,7 +383,8 @@ test('verify wants HTTPS for the address and every redirect', async () => {
 
 /** GitHub, as far as `gh` shows it. */
 function fakeGitHub(loseAnswerOf?: string) {
-  const releases = new Map<string, { isDraft: boolean, files: Map<string, Buffer> }>()
+  let minutes = 0
+  const releases = new Map<string, { isDraft: boolean, title: string, notes: string, files: Map<string, Buffer> }>()
   const published = () => [...releases].filter(([, { isDraft }]) => !isDraft)
   const place = gitHubPlace('owner/repository', async args => {
     const [group, action, tag = ''] = args
@@ -394,7 +395,7 @@ function fakeGitHub(loseAnswerOf?: string) {
     }
     const release = releases.get(tag)
     if (action === 'list') return JSON.stringify([...releases].map(([tagName, { isDraft }]) => ({ tagName, isDraft })))
-    if (action === 'create') releases.set(tag, { isDraft: args.includes('--draft'), files: new Map() })
+    if (action === 'create') releases.set(tag, { isDraft: args.includes('--draft'), title: args[args.indexOf('--title') + 1]!, notes: args[args.indexOf('--notes') + 1]!, files: new Map() })
     if (action === 'upload') for (const path of args.slice(5)) release!.files.set(basename(path), readFileSync(path))
     if (action === 'view') return JSON.stringify({ isDraft: release!.isDraft, assets: [...release!.files].map(([name, file]) => ({ name, size: file.length })) })
     if (action === 'edit') release!.isDraft = !args.includes('--draft=false')
@@ -405,7 +406,7 @@ function fakeGitHub(loseAnswerOf?: string) {
     }
     if (action === loseAnswerOf) throw new Error('connection lost')
     return ''
-  })
+  }, () => new Date(Date.UTC(2027, 0, 1, 0, ++minutes)))
   /** What a browser gets, also from older releases. */
   const load = async (url: string, { method = 'GET' } = {}) => {
     const [, tag, name] = /^https:\/\/github\.com\/owner\/repository\/releases\/(?:download\/([^/]+)|latest\/download)\/(.+)$/.exec(url)!
@@ -421,8 +422,8 @@ const latest = 'https://github.com/owner/repository/releases/latest/download/ind
 test('on GitHub, a release is a draft until all files are there', async () => {
   const { releases, place, names } = fakeGitHub()
   await publish(library, place, () => {})
-  assert.equal(releases.get('library-1')!.isDraft, false)
-  assert.deepEqual(names('library-1'), ['at-the-station-1.sayready', 'in-the-taxi-1.sayready', 'index.json', 'removed.json'])
+  assert.equal(releases.get('release-2701010001')!.isDraft, false)
+  assert.deepEqual(names('release-2701010001'), ['at-the-station-1.sayready', 'in-the-taxi-1.sayready', 'index.json', 'removed.json'])
 })
 
 test('on GitHub, a new release has only new files, and its index leads to the others in older releases', async () => {
@@ -432,28 +433,58 @@ test('on GitHub, a new release has only new files, and its index leads to the ot
   await publish(library, place, () => {})
   speakTaxi([heart, emma])
   await publish(library, place, () => {})
-  assert.deepEqual(names('library-2'), ['in-the-taxi-1-model-emma.sayready', 'index.json', 'removed.json', 'voice-model-emma.m4a'])
+  assert.deepEqual(names('release-2701010002'), ['in-the-taxi-1-model-emma.sayready', 'index.json', 'removed.json', 'voice-model-emma.m4a'])
   addScene('at-the-station', { version: 2 })
   await publish(library, place, () => {})
-  assert.deepEqual(names('library-3'), ['at-the-station-2.sayready', 'index.json', 'removed.json'])
+  assert.deepEqual(names('release-2701010003'), ['at-the-station-2.sayready', 'index.json', 'removed.json'])
 
   const index = JSON.parse(await (await load(latest)).text())
   const at = 'https://github.com/owner/repository/releases/download'
-  assert.equal(index.packages[0].url, `${at}/library-3/at-the-station-2.sayready`)
-  assert.equal(index.packages[1].url, `${at}/library-1/in-the-taxi-1.sayready`)
-  assert.deepEqual(index.packages[1].voices.map((v: { url: string }) => v.url), [`${at}/library-1/in-the-taxi-1-model-heart.sayready`, `${at}/library-2/in-the-taxi-1-model-emma.sayready`])
-  assert.deepEqual(index.voices.map((v: { preview: { url: string } }) => v.preview.url), [`${at}/library-1/voice-model-heart.m4a`, `${at}/library-2/voice-model-emma.m4a`])
+  assert.equal(index.packages[0].url, `${at}/release-2701010003/at-the-station-2.sayready`)
+  assert.equal(index.packages[1].url, `${at}/release-2701010001/in-the-taxi-1.sayready`)
+  assert.deepEqual(index.packages[1].voices.map((v: { url: string }) => v.url), [`${at}/release-2701010001/in-the-taxi-1-model-heart.sayready`, `${at}/release-2701010002/in-the-taxi-1-model-emma.sayready`])
+  assert.deepEqual(index.voices.map((v: { preview: { url: string } }) => v.preview.url), [`${at}/release-2701010001/voice-model-heart.m4a`, `${at}/release-2701010002/voice-model-emma.m4a`])
   assert.deepEqual(await verify(latest, load), [])
 
   // an older list still works
-  assert.deepEqual(await verify(`${at}/library-1/index.json`, load), [])
+  assert.deepEqual(await verify(`${at}/release-2701010001/index.json`, load), [])
   // without a change there is no release
   assert.equal(await publish(library, place, () => {}), null)
   // after publishing, old files only need to be there
   asked.length = 0
-  assert.deepEqual(await verify(latest, load, `${at}/library-3/`), [])
-  assert.deepEqual(asked.filter(request => request.startsWith('GET')), ['GET latest/index.json', 'GET library-3/at-the-station-2.sayready'])
+  assert.deepEqual(await verify(latest, load, `${at}/release-2701010003/`), [])
+  assert.deepEqual(asked.filter(request => request.startsWith('GET')), ['GET latest/index.json', 'GET release-2701010003/at-the-station-2.sayready'])
   assert.equal(asked.filter(request => request.startsWith('HEAD')).length, 5)
+})
+
+test('a release on GitHub is named after its time in UTC, and says what changed', async () => {
+  addVoices(heart, emma)
+  speakTaxi([heart])
+  const { place, releases } = fakeGitHub()
+  const next = async () => { await publish(library, place, () => {}); return [...releases.values()].at(-1)! }
+  assert.equal((await next()).title, 'release-2701010001')
+  speakTaxi([heart, emma])
+  assert.match((await next()).notes, /^### New voices\n\n- Title of in-the-taxi\n\nThe library now has 2 Scenes and 2 voices/)
+  addScene('at-the-station', { version: 2 })
+  addScene('at-the-bank')
+  assert.match((await next()).notes, /^### New\n\n- Title of at-the-bank\n\n### Corrected\n\n- Title of at-the-station\n\nThe library now has 3/)
+  assert.deepEqual([...releases.keys()], ['release-2701010001', 'release-2701010002', 'release-2701010003'])
+})
+
+test('a release can have a title that says why it was made', async () => {
+  const { place, releases } = fakeGitHub()
+  await assert.rejects(publish(library, place, () => {}, 'two\nlines'), /--about: it must be one line/)
+  await assert.rejects(publish(library, place, () => {}, 'x'.repeat(101)), /at most 100 characters/)
+  assert.equal(releases.size, 0)
+  await publish(library, place, () => {}, ' First Scenes for "travelers" & $friends ')
+  assert.deepEqual([...releases].map(([tag, { title }]) => [tag, title]), [['release-2701010001', 'First Scenes for "travelers" & $friends']])
+})
+
+test('on GitHub, a draft that was left by a run that stopped is deleted', async () => {
+  const { place, releases } = fakeGitHub()
+  releases.set('release-2612312359', { isDraft: true, title: '', notes: '', files: new Map() })
+  await publish(library, place, () => {})
+  assert.deepEqual([...releases.keys()], ['release-2701010001'])
 })
 
 test('an older release that was deleted is noticed', async () => {
@@ -461,18 +492,18 @@ test('an older release that was deleted is noticed', async () => {
   await publish(library, place, () => {})
   addScene('at-the-station', { version: 2 })
   await publish(library, place, () => {})
-  releases.delete('library-1')
-  assert.match((await verify(latest, load, 'https://github.com/owner/repository/releases/download/library-2/')).join(), /library-1\/in-the-taxi-1\.sayready: the server answers 404/)
+  releases.delete('release-2701010001')
+  assert.match((await verify(latest, load, 'https://github.com/owner/repository/releases/download/release-2701010002/')).join(), /release-2701010001\/in-the-taxi-1\.sayready: the server answers 404/)
 })
 
 test('one release on GitHub has at most 1,000 files, but the library can have more', async () => {
   const { place, releases, names } = fakeGitHub()
   for (let i = 2; i < 998; i++) addScene(`scene-${i}`)
   await publish(library, place, () => {})
-  assert.equal(names('library-1').length, 1000)
+  assert.equal(names('release-2701010001').length, 1000)
   for (let i = 998; i < 1010; i++) addScene(`scene-${i}`)
   await publish(library, place, () => {})
-  assert.equal(names('library-2').length, 14)
+  assert.equal(names('release-2701010002').length, 14)
   for (const scene of readdirSync(join(library, 'scenes'))) addScene(scene, { version: 2 })
   await assert.rejects(publish(library, place, () => {}), /1,012 files.*1,000/)
   assert.equal(releases.size, 2)
@@ -487,5 +518,5 @@ test('on GitHub, a failed upload leaves no draft', async () => {
 test('on GitHub, a release that is online is never deleted, also if the answer to publishing got lost', async () => {
   const { releases, place } = fakeGitHub('edit')
   await assert.rejects(publish(library, place, () => {}), /connection lost/)
-  assert.equal(releases.get('library-1')?.isDraft, false)
+  assert.equal(releases.get('release-2701010001')?.isDraft, false)
 })

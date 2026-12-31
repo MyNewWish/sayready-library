@@ -8,18 +8,18 @@ import { verify, waitForRelease } from './verify.ts'
 const HELP = `Usage:
   node tools/library.ts check [folder] [--last <place>]    Says what is wrong. With --last it also compares with the last release there
   node tools/library.ts build [folder] --to <folder>        Checks and packs everything to look at, and shows the sizes. Publishes nothing
-  node tools/library.ts publish [folder] --to <place>      Checks, packs and publishes everything
+  node tools/library.ts publish [folder] --to <place> [--about <one line>]  Checks, packs and publishes everything
   node tools/library.ts verify <address of index.json>     Loads a published library and compares sizes and checksums
 
 The folder is "library" if you don't give one. A place is a folder for releases, or github:<owner>/<repository>.`
 
 async function main(): Promise<number> {
-  const { values, positionals: [command, given] } = parseArgs({ allowPositionals: true, options: { last: { type: 'string' }, to: { type: 'string' } } })
+  const { values, positionals: [command, given] } = parseArgs({ allowPositionals: true, options: { last: { type: 'string' }, to: { type: 'string' }, about: { type: 'string' } } })
   const folder = given ?? 'library'
   const say = (line: string) => console.log(line)
   if (command === 'check') {
-    const { library, number, release } = await prepare(folder, values.last ? placeOf(values.last) : null, say)
-    say(`Everything is right: ${library.packages.length} Scenes${values.last ? `. Release ${number} would have ${release.files.size} files` : ''}`)
+    const { library, release } = await prepare(folder, values.last ? placeOf(values.last) : null, say)
+    say(`Everything is right: ${library.packages.length} Scenes${values.last ? `. The next release would have ${release.files.size} files` : ''}`)
     return 0
   }
   if (command === 'build' && values.to) {
@@ -36,10 +36,10 @@ async function main(): Promise<number> {
   }
   if (command === 'publish' && values.to) {
     const place = placeOf(values.to)
-    const release = await publish(folder, place, say)
+    const release = await publish(folder, place, say, values.about)
     if (!place.address) return 0
     if (release) await waitForRelease(place.address, release.index)
-    return verifyAt(place.address, release ? place.addressOf!(release.number, '') : undefined)
+    return verifyAt(place.address, release ? place.addressOf!(release.name, '') : undefined)
   }
   if (command === 'verify' && given) {
     return verifyAt(given)
