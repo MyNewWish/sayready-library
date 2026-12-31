@@ -2,7 +2,7 @@ name: Check
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, release]
 permissions:
   contents: read
 jobs:
@@ -20,3 +20,4 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - run: python3 -m unittest discover tests

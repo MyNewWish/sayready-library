@@ -158,6 +158,21 @@ test('the first release has the index and all packages, and each fits its size a
   })
 })
 
+test('build makes the same files as a release, and says how large each package is', () => {
+  const build = join(work, 'build')
+  const make = () => run('build', library, '--to', build)
+  const made = make()
+  assertOk(made)
+  assert.match(made.output, /at-the-station\s+version 1\s+1 KB\s+no voices/)
+  assertOk(publishNow())
+  assert.deepEqual(Object.fromEntries(readdirSync(build).sort().map(name => [name, readFileSync(join(build, name))])), release(1))
+  // a change before publishing needs no higher version, and nothing old stays
+  rmSync(join(library, 'scenes/in-the-taxi'), { recursive: true })
+  addScene('at-the-station', { version: 2 })
+  assertOk(make())
+  assert.deepEqual(readdirSync(build).sort(), ['at-the-station-2.sayready', 'index.json', 'removed.json'])
+})
+
 test('publishing again without a change makes no release, also after new line ends and spaces', () => {
   assertOk(publishNow())
   write('scenes/in-the-taxi/package.json', JSON.stringify(scene('in-the-taxi'), null, 4).replaceAll('\n', '\r\n'))
