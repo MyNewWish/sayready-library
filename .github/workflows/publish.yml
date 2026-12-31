@@ -1,5 +1,10 @@
 name: Publish
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      about:
+        description: What this release brings, in one line for people
+        required: true
 permissions:
   contents: write
 concurrency:
@@ -16,6 +21,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - name: Publish the library as the latest release
-        run: node tools/library.ts publish --to "github:$GITHUB_REPOSITORY"
+        run: node tools/library.ts publish --to "github:$GITHUB_REPOSITORY" --about "$ABOUT"
         env:
+          ABOUT: ${{ inputs.about }}
           GH_TOKEN: ${{ github.token }}
