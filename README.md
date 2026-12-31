@@ -41,7 +41,7 @@ Delete its folder, and add its `id` to `library/removed.json`. Users who have it
 
 ## Recorded voices
 
-They go into `voices/<voice id>/<sentence id>.m4a`: AAC, mono, about 64 kbit/s. Only from people who agreed in writing, or from a computer voice whose license allows sharing. The check can't see that, so say in your pull request which one it is.
+Computer voices are made and checked by one command, see [`voices.py`](tools/voices.py). Sounds from people go into `voices/<voice id>/<sentence id>.m4a`: AAC, mono, about 64 kbit/s. Only from people who agreed in writing, or from a computer voice whose license allows sharing. The check can't see that, so say in your pull request which one it is, and name it in [`library/SOURCES.md`](library/SOURCES.md).
 
 ## Your own library
 
@@ -55,7 +55,7 @@ It uses the stricter rules of this library, which `FORMAT.md` lists at its end.
 
 ## Publish
 
-Only for MyNewWish: **Actions > Publish > Run workflow**. It checks everything, packs what is new or changed, takes all other packages unchanged from the last release, and uploads to a draft. The draft becomes the latest release only when everything is there. Then it loads the library from its address and compares every size and checksum:
+Only for MyNewWish, and only from the branch `release`: merge `main` into `release` with a pull request, then **Actions > Publish > Run workflow** with that branch. It checks everything, packs what is new or changed, takes all other packages unchanged from the last release, and uploads to a draft. The draft becomes the latest release only when everything is there. Then it loads the library from its address and compares every size and checksum:
 
 `https://github.com/MyNewWish/sayready-library/releases/latest/download/index.json`
 
@@ -63,7 +63,9 @@ Installed apps use this address, so this repository is never renamed or deleted,
 
 ## Work on the tools
 
-`npm ci`, then `npm test` and `npm run typecheck`.
+`npm ci`, then `npm test`, `npm run typecheck` and `python -m unittest discover tests`. `npm run build` packs everything into `build/` to look at, without publishing.
+
+With an AI agent, start with [`AGENTS.md`](AGENTS.md). Its skill `scene-package` leads you from a topic to a published Scene.
 
 ## Licenses
 

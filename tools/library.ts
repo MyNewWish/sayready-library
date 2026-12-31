@@ -1,3 +1,5 @@
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { buildRelease } from './build.ts'
 import { checkLibrary } from './check.ts'
@@ -7,6 +9,7 @@ import { verify, waitForRelease } from './verify.ts'
 
 const HELP = `Usage:
   node tools/library.ts check [folder] [--last <place>]    Says what is wrong. With --last it also compares with the last release there
+  node tools/library.ts build [folder] --to <folder>        Checks and packs everything to look at, and shows the sizes. Publishes nothing
   node tools/library.ts publish [folder] --to <place>      Checks, packs and publishes everything
   node tools/library.ts verify <address of index.json>     Loads a published library and compares sizes and checksums
 
@@ -24,6 +27,19 @@ async function main(): Promise<number> {
     console.log(`Everything is right: ${packages.length} Scenes${values.last ? last ? `, compared with release ${last.number}` : '. There is no release yet' : ''}`)
     return 0
   }
+  if (command === 'build' && values.to) {
+    const last = values.last ? await lastRelease(placeOf(values.last)) : null
+    const library = checkLibrary(given ?? 'library', last?.release ?? null)
+    if (library.errors.length > 0) throw new NotRight(library.errors)
+    const { files } = buildRelease(library, last?.release ?? null)
+    writeBuild(values.to, files)
+    for (const { scene } of library.packages) {
+      const size = files.get(`${scene.id}-${scene.version}.sayready`)!.length
+      console.log(`${scene.id.padEnd(32)} version ${scene.version}  ${readable(size).padStart(8)}  ${scene.voices.map(voice => voice.name).join(', ') || 'no voices'}`)
+    }
+    console.log(`\n${library.packages.length} Scenes, ${readable([...files.values()].reduce((sum, file) => sum + file.length, 0))} together, in ${values.to}`)
+    return 0
+  }
   if (command === 'publish' && values.to) {
     const place = placeOf(values.to)
     const release = await publish(given ?? 'library', place, line => console.log(line))
@@ -36,6 +52,15 @@ async function main(): Promise<number> {
   }
   console.error(HELP)
   return 1
+}
+
+const readable = (bytes: number) => bytes < 100_000 ? `${Math.ceil(bytes / 1000)} KB` : `${(bytes / 1_000_000).toFixed(1)} MB`
+
+/** Replaces an earlier build in [folder], and leaves other files alone. */
+function writeBuild(folder: string, files: Map<string, Buffer>) {
+  mkdirSync(folder, { recursive: true })
+  for (const name of readdirSync(folder)) if (name.endsWith('.sayready')) rmSync(join(folder, name))
+  for (const [name, file] of files) writeFileSync(join(folder, name), file)
 }
 
 async function verifyAt(address: string): Promise<number> {
