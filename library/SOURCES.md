@@ -2,7 +2,7 @@
 
 The dialogues are by MyNewWish. The speeches are excerpts that presidents of the United States gave in office. Works of the US government are in the public domain in the United States, and so are these speeches. That isn't true for every speech: one from a campaign, from after the office or from another person (such as Martin Luther King's "I Have a Dream") may have an owner.
 
-The words are exactly those of the source, and in its order. A long sentence is cut only where the source has a mark, such as a comma or a dash; then only the first letter and the marks change. Quotes from other people are left out.
+The words are exactly those of the source, and in its order. A long sentence is cut only where the source has a mark, such as a comma or a dash; then only the first letter and the marks change. Quotes from other people are left out. One Sentence is different: `eisenhower-chance-for-peace` says "a single fighter", where this source has "a single fighter plane".
 
 | Scene | Source |
 |---|---|

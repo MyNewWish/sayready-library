@@ -1,4 +1,4 @@
-// What an author and the developer see: the commands, run on folders on this computer.
+// What an author and MyNewWish see: the commands, run on folders on this computer.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -116,6 +116,18 @@ test('Recorded voices of the official library are M4A with AAC, mono and about 6
     write(`scenes/in-the-taxi/voices/emma/${id}.wav`, readFileSync(join(root, 'examples/sounds/noise.wav')))
   }
   assertRefused(check(), 'voices[0].sound: ')
+})
+
+test('a mistake of one kind does not hide the others', () => {
+  const [first, ...others] = scene('x').parts[0]!.sentences
+  addScene('at-the-station', { title: 'T'.repeat(41), description: 'Дорога', parts: [{ id: 'a', title: 'A', sentences: [{ ...first, text: 'And then' }, ...others] }] })
+  write('scenes/at-the-station/notes.txt', 'x')
+  assertRefused(check(), 'package.json: title: it has 41', 'package.json: description: it must be', 'parts[0].sentences[0].text: it must end in', 'at-the-station/notes.txt: ')
+})
+
+test('the check refuses a Scene that is too large to be packed', () => {
+  write('scenes/in-the-taxi/translations/de.json', { later: 'x'.repeat(51_000_000) })
+  assertRefused(check(), 'in-the-taxi-1.sayready: ', '50 MB')
 })
 
 test('an id that was removed never comes back', () => {
@@ -257,6 +269,8 @@ test('after publishing it waits until the address gives the new index', async ()
   const online = async () => new Response(++asked < 3 ? 'old' : 'new')
   await waitForRelease('https://example.com/index.json', Buffer.from('new'), online, 0)
   assert.equal(asked, 3)
+  asked = 0
+  await waitForRelease('https://example.com/index.json', Buffer.from('new'), async () => { if (++asked < 3) throw new Error('no connection'); return new Response('new') }, 0)
   await assert.rejects(waitForRelease('https://example.com/index.json', Buffer.from('other'), online, 0), /still gives another index/)
 })
 
@@ -268,4 +282,52 @@ test('on GitHub, only a clear "not found" means that there is no release yet', a
   assert.equal(await answering('gh: Not Found (HTTP 404)').latest(), null)
   await assert.rejects(answering('gh: Bad Gateway (HTTP 502)').latest())
   await assert.rejects(gitHubPlace('owner/gone', async () => { throw Object.assign(new Error('gh failed'), { stderr: 'HTTP 404' }) }).latest())
+})
+
+test('verify wants HTTPS for the address and every redirect', async () => {
+  const redirects: Record<string, string> = { 'https://example.com/a/index.json': 'http://example.com/b/index.json', 'http://example.com/b/index.json': 'https://example.com/c/index.json' }
+  const online = async (url: string) => redirects[url] ? new Response(null, { status: 302, headers: { location: redirects[url] } })
+    : new Response(JSON.stringify({ type: 'sayready-library', format: 1, name: 'Test', packages: [] }))
+  assert.deepEqual(await verify('https://example.com/c/index.json', online), [])
+  for (const address of Object.keys(redirects)) assert.match((await verify(address, online)).join(), /HTTPS/)
+})
+
+/** GitHub with one release, which keeps only what `gh` would. */
+function fakeGitHub(loseAnswerOf?: string) {
+  const releases = new Map([['library-1', { isDraft: false, assets: [] as { name: string, size: number }[] }]])
+  const place = gitHubPlace('owner/repository', async args => {
+    const [group, action, tag = ''] = args
+    if (group === 'api') return args.includes('--jq') ? 'library-1' : '{}'
+    const release = releases.get(tag)
+    if (action === 'list') return JSON.stringify([...releases].map(([tagName, { isDraft }]) => ({ tagName, isDraft })))
+    if (action === 'create') releases.set(tag, { isDraft: args.includes('--draft'), assets: [] })
+    if (action === 'upload') release!.assets.push(...args.slice(5).map(path => ({ name: path.split(/[\\/]/).at(-1)!, size: readFileSync(path).length })))
+    if (action === 'view') return JSON.stringify(release)
+    if (action === 'edit') release!.isDraft = !args.includes('--draft=false')
+    if (action === 'delete') releases.delete(tag)
+    if (action === loseAnswerOf) throw new Error('connection lost')
+    return ''
+  })
+  // the last release comes from a folder, because there is no real download
+  return { releases, place: { ...place, latest: async () => null, draft: () => place.draft(2) } }
+}
+
+test('on GitHub, a release is a draft until all files are there', async () => {
+  const { releases, place } = fakeGitHub()
+  await publish(library, place, () => {})
+  assert.deepEqual([...releases.keys()], ['library-1', 'library-2'])
+  assert.equal(releases.get('library-2')!.isDraft, false)
+  assert.deepEqual(releases.get('library-2')!.assets.map(a => a.name).sort(), ['at-the-station-1.sayready', 'in-the-taxi-1.sayready', 'index.json', 'removed.json'])
+})
+
+test('on GitHub, a failed upload leaves no draft', async () => {
+  const { releases, place } = fakeGitHub('upload')
+  await assert.rejects(publish(library, place, () => {}), /connection lost/)
+  assert.deepEqual([...releases.keys()], ['library-1'])
+})
+
+test('on GitHub, a release that is online is never deleted, also if the answer to publishing got lost', async () => {
+  const { releases, place } = fakeGitHub('edit')
+  await assert.rejects(publish(library, place, () => {}), /connection lost/)
+  assert.equal(releases.get('library-2')?.isDraft, false)
 })

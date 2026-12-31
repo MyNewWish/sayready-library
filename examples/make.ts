@@ -16,6 +16,9 @@ type Entry = {
   size?: number
   crc?: number
   link?: boolean
+  locked?: boolean
+  /** How the zip says that it's compressed. */
+  method?: number
   /** Sizes only after the data, as Finder writes them. */
   streamed?: boolean
 }
@@ -30,8 +33,8 @@ function zip(entries: Entry[], deflate = true): Buffer {
     const packed = deflate && data.length > 0 ? deflateRawSync(data) : data
     const crc = entry.crc ?? crc32(data)
     const size = entry.size ?? data.length
-    const flags = 0x800 | (entry.streamed ? 8 : 0)
-    const method = deflate && data.length > 0 ? 8 : 0
+    const flags = 0x800 | (entry.streamed ? 8 : 0) | (entry.locked ? 1 : 0)
+    const method = entry.method ?? (deflate && data.length > 0 ? 8 : 0)
     const fields = (hidden: boolean) => {
       const b = Buffer.alloc(26)
       b.writeUInt16LE(20, 0)
@@ -170,6 +173,8 @@ const packages: Case[] = [
   refused('bad-cut-off', 'damaged', 'The end of the file is missing', () => { const z = zip([entry(smallest())]); return z.subarray(0, z.length - 60) }),
   refused('bad-checksum', 'damaged', "The zip's checksum doesn't fit package.json", () => zip([{ ...entry(smallest()), crc: 1 }]), { file: 'package.json' }),
   refused('bad-size', 'damaged', 'A sound unpacks to 201 MB, but the zip says 1,000 bytes', () => zip([entry(withVoice('wav')), ...sounds('wav').slice(1), { name: 'voices/emma/s1.wav', data: Buffer.alloc(201_000_000), size: 1000 }]), { file: 'voices/emma/s1.wav' }),
+  refused('bad-password', 'damaged', 'package.json needs a password', () => zip([{ ...entry(smallest()), locked: true }]), { file: 'package.json' }),
+  refused('bad-compression', 'damaged', 'Compressed with bzip2, which not every phone can read', () => zip([{ ...entry(smallest()), method: 12 }]), { file: 'package.json' }),
   refused('bad-too-large-unpacked', 'too-large', 'A small file that unpacks to 220 MB', () => zip([entry(withVoice('wav')), ...['s1', 's2'].map(id => ({ name: `voices/emma/${id}.wav`, data: Buffer.alloc(110_000_000) }))])),
   refused('bad-too-many-files', 'too-large', '10,001 files', () => zip([entry(smallest()), ...Array.from({ length: 10_000 }, (_, i) => ({ name: `x/${i}` }))])),
   refused('bad-name-parent', 'dangerous-name', 'A name with ..', () => zip([entry(smallest()), { name: 'voices/../../evil.txt', data: 'x' }]), { file: 'voices/../../evil.txt' }),
@@ -178,6 +183,7 @@ const packages: Case[] = [
   refused('bad-name-backslash', 'dangerous-name', 'A name with \\', () => zip([entry(smallest()), { name: '..\\evil.txt', data: 'x' }]), { file: '..\\evil.txt' }),
   refused('bad-link', 'dangerous-name', 'A link to another file', () => zip([entry(smallest()), { name: 'link', data: '/etc/passwd', link: true }]), { file: 'link' }),
   refused('bad-name-twice', 'dangerous-name', 'Two files with the same name', () => zip([entry(smallest()), entry(smallest())]), { file: 'package.json' }),
+  refused('bad-folder-twice', 'dangerous-name', 'The same folder is in the zip twice', () => zip([entry(smallest()), { name: 'x/' }, { name: 'x/' }]), { file: 'x/' }),
   refused('bad-json', 'wrong-json', "package.json isn't JSON", () => zip([{ name: 'package.json', data: '{ "type": "sayready-package", ' }]), { file: 'package.json' }),
   refused('bad-not-utf-8', 'wrong-json', "package.json isn't UTF-8", () => zip([{ name: 'package.json', data: Buffer.from(json({ ...smallest(), title: 'Café' }), 'latin1') }]), { file: 'package.json' }),
 
@@ -194,16 +200,21 @@ const packages: Case[] = [
   field('bad-no-title', 'title', 'Without title', p => { delete p.title }),
   field('bad-title-blank', 'title', 'The title has only a space', p => { p.title = ' ' }),
   field('bad-title-too-long', 'title', 'A title of 41 characters', p => { p.title = 'T'.repeat(41) }),
+  field('bad-title-two-lines', 'title', 'A title of two lines', p => { p.title = 'At the\nbakery' }),
   field('bad-no-parts', 'parts', 'Without parts', p => { delete p.parts }),
   field('bad-parts-empty', 'parts', 'No part in parts', p => { p.parts = [] }),
   field('bad-too-many-parts', 'parts', '11 parts', p => { p.parts = Array.from({ length: 11 }, (_, i) => ({ id: `part-${i}`, title: 'Part', sentences: [{ id: `s${i}`, text: `Hello ${i}.` }] })) }),
   field('bad-no-part-id', 'parts[0].id', 'A part without id', p => { delete p.parts[0].id }),
+  field('bad-part-id-letters', 'parts[0].id', 'Another letter in the id of a part', p => { p.parts[0].id = 'Buy bread' }),
+  field('bad-part-title-two-lines', 'parts[0].title', 'The title of a part has two lines', p => { p.parts[0].title = 'Buy\nbread' }),
   field('bad-part-id-twice', 'parts[1].id', 'Two parts with the same id', p => { p.parts.push({ id: 'buy-bread', title: 'Pay', sentences: [{ id: 's3', text: 'Can I pay by card?' }] }) }),
   field('bad-no-part-title', 'parts[0].title', 'A part without title', p => { delete p.parts[0].title }),
   field('bad-part-title-too-long', 'parts[0].title', 'The title of a part has 41 characters', p => { p.parts[0].title = 'P'.repeat(41) }),
   field('bad-no-sentences', 'parts[0].sentences', 'A part without Sentences', p => { p.parts[0].sentences = [] }),
   field('bad-too-many-words', 'parts[0].sentences', '301 words in one part', p => { p.parts[0].sentences = [...sentences(30, ten), { id: 's31', text: 'Yes!' }] }),
   field('bad-no-sentence-id', 'parts[0].sentences[1].id', 'A Sentence without id', p => { delete p.parts[0].sentences[1].id }),
+  field('bad-sentence-id-letters', 'parts[0].sentences[1].id', 'Another letter in the id of a Sentence', p => { p.parts[0].sentences[1].id = '../s2' }),
+  field('bad-sentence-two-lines', 'parts[0].sentences[1].text', 'A Sentence of two lines', p => { p.parts[0].sentences[1].text = "I'll take\ntwo rolls." }),
   field('bad-sentence-id-twice', 'parts[1].sentences[0].id', 'The same Sentence id in two parts', p => { p.parts.push({ id: 'pay', title: 'Pay', sentences: [{ id: 's1', text: 'Can I pay by card?' }] }) }),
   field('bad-no-sentence-text', 'parts[0].sentences[1].text', 'A Sentence without words', p => { p.parts[0].sentences[1].text = '...' }),
   field('bad-sentence-twice', 'parts[0].sentences[1].text', 'The same words twice. Other capitals and marks make no difference', p => { p.parts[0].sentences[1].text = 'Good morning: is this BREAD still warm!' }),
@@ -212,9 +223,14 @@ const packages: Case[] = [
   field('bad-purpose-two-lines', 'purpose', 'A purpose of two lines', p => { p.purpose = 'Buy bread\nand cake' }),
   field('bad-description-too-long', 'description', 'A description of 301 characters', p => { p.description = 'd'.repeat(301) }),
   field('bad-author', 'author', "The author isn't a text", p => { p.author = { name: 'Emma' } }),
+  field('bad-author-two-lines', 'author', 'The author has two lines', p => { p.author = 'Emma\nTom' }),
+  field('bad-license-two-lines', 'license', 'The license has two lines', p => { p.license = 'CC BY-SA\n4.0' }),
   field('bad-license', 'license', "The license isn't a text", p => { p.license = 4 }),
   field('bad-too-many-voices', 'voices', '11 voices', p => { p.voices = Array.from({ length: 11 }, (_, i) => ({ id: `v${i}`, name: 'Emma', sound: 'm4a' })) }),
   field('bad-no-voice-id', 'voices[0].id', 'A voice without id', p => { delete p.voices[0].id }, () => withVoice('m4a')),
+  field('bad-voice-id-letters', 'voices[0].id', 'Another letter in the id of a voice', p => { p.voices[0].id = 'Emma' }, () => withVoice('m4a')),
+  field('bad-voice-name-two-lines', 'voices[0].name', 'The name of a voice has two lines', p => { p.voices[0].name = 'Emma\nM.' }, () => withVoice('m4a')),
+  field('bad-no-voice-sound', 'voices[0].sound', 'A voice without sound', p => { delete p.voices[0].sound }, () => withVoice('m4a')),
   field('bad-voice-id-twice', 'voices[1].id', 'Two voices with the same id', p => { p.voices.push({ ...p.voices[0], name: 'Tom' }) }, () => withVoice('m4a')),
   field('bad-voice-name-too-long', 'voices[0].name', 'The name of a voice has 31 characters', p => { p.voices[0].name = 'E'.repeat(31) }, () => withVoice('m4a')),
   field('bad-no-voice-name', 'voices[0].name', 'A voice without name', p => { delete p.voices[0].name }, () => withVoice('m4a')),
@@ -272,6 +288,17 @@ const libraries: LibraryCase[] = [
   broken('entry-no-size', 'An entry without size', { size: undefined }, 'size'),
   broken('entry-checksum', "The checksum isn't 64 characters of lower-case hex", { sha256: 'B'.repeat(64) }, 'sha256'),
   broken('entry-too-many-first-sentences', 'Four first Sentences', { firstSentences: ['One.', 'Two.', 'Three.', 'Four.'] }, 'firstSentences'),
+  broken('entry-category', "The category isn't an id", { category: 'Daily life' }, 'category'),
+  broken('entry-purpose-too-long', 'A purpose of 101 characters', { purpose: 'p'.repeat(101) }, 'purpose'),
+  broken('entry-description-too-long', 'A description of 301 characters', { description: 'd'.repeat(301) }, 'description'),
+  broken('entry-author', "The author isn't a text", { author: 1 }, 'author'),
+  broken('entry-license', "The license isn't a text", { license: 4 }, 'license'),
+  broken('entry-too-many-parts', '11 parts', { parts: Array.from({ length: 11 }, (_, i) => `Part ${i}`) }, 'parts'),
+  broken('entry-part-two-lines', 'The title of a part has two lines', { parts: ['Buy\nbread'] }, 'parts[0]'),
+  broken('entry-sentences', 'The number of Sentences is a text', { sentences: '18' }, 'sentences'),
+  broken('entry-too-many-voices', '11 voices', { voices: Array.from({ length: 11 }, () => ({ name: 'Emma' })) }, 'voices'),
+  broken('entry-voice-name', 'A voice without name', { voices: [{ accent: 'en-US' }] }, 'voices[0].name'),
+  broken('entry-translation', 'A translated title is a number', { translations: { 'zh-Hans': { title: 1 } } }, 'translations.zh-Hans.title'),
   broken('entry-no-url', 'An entry without address', { url: undefined }, 'url'),
   broken('entry-url-parent', 'A path with ..', { url: '../b-1.sayready' }, 'url'),
   broken('entry-url-parent-hidden', 'A path with .. written as %2e%2e', { url: 'x/%2e%2e/%2E%2E/b-1.sayready' }, 'url'),
@@ -283,6 +310,7 @@ const libraries: LibraryCase[] = [
   broken('entry-url-http', 'A full address without HTTPS', { url: 'http://example.com/library/b-1.sayready' }, 'url'),
 
   refusedLibrary('bad-json', 'wrong-json', 'Not JSON', () => '<!doctype html><title>Not found</title>\n'),
+  { ...refusedLibrary('bad-address-http', 'wrong-address', 'The index itself was asked for without HTTPS', () => json(library([listed('a')]))), address: 'http://example.com/library/index.json' },
   refusedLibrary('bad-type', 'not-a-library', 'The type is another one', () => json({ ...library([]), type: 'sayready-package' }), 'type'),
   refusedLibrary('bad-no-type', 'wrong-field', 'Without type', () => json({ ...library([]), type: undefined }), 'type'),
   refusedLibrary('bad-no-format', 'wrong-field', 'Without format', () => json({ ...library([]), format: undefined }), 'format'),

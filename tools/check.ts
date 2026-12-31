@@ -61,11 +61,12 @@ export function checkLibrary(folder: string, last: LastRelease | null): CheckedL
     const files = filesIn(join(scenes, id), problem => error(at, problem))
     const read = readPackageFiles(files)
     if (read.answer === 'refused') read.problems.forEach(problem => error(at, { ...problem, file: problem.file ?? 'package.json' }))
-    const scene = read.answer === 'ok' ? read.package : null
-    officialProblems(id, files, scene, categories).forEach(problem => error(at, problem))
-    if (read.answer === 'refused' || !scene) continue
+    const { package: found, files: used } = read.answer === 'ok' ? read : read.read ?? { package: null, files }
+    officialProblems(id, files, found, categories).forEach(problem => error(at, problem))
+    for (const file of files.keys()) if (!used.has(file)) error(at, { file, message: 'the format has no such file, so look at its name and folder' })
+    if (read.answer === 'refused') continue
+    const scene = read.package
 
-    for (const file of files.keys()) if (!read.files.has(file)) error(at, { file, message: 'the format has no such file, so look at its name and folder' })
     const title = scene.title.toLowerCase()
     if (idOfTitle.has(title)) error(at, { file: 'package.json', where: 'title', message: `"${idOfTitle.get(title)}" has the same title` })
     idOfTitle.set(title, id)
@@ -109,19 +110,20 @@ function officialProblems(folder: string, files: Map<string, Buffer>, scene: Sce
   if (isId(fields.raw('id')) && fields.raw('id') !== folder) wrong('id', `it must be the name of its folder, "${folder}"`)
   if (!scene) return problems
 
-  const english = (text: string | undefined, where: string) => { if (text && /[^\P{L}\p{Script=Latin}]/u.test(text)) wrong(where, 'it must be in English') }
-  english(scene.title, 'title')
-  english(scene.purpose, 'purpose')
+  const latin = (text: string | undefined, where: string) => { if (text && /[^\P{L}\p{Script=Latin}]/u.test(text)) wrong(where, 'it must be in English, in Latin letters') }
+  latin(scene.title, 'title')
+  latin(scene.purpose, 'purpose')
+  latin(scene.description, 'description')
   scene.parts.forEach((part, i) => {
-    english(part.title, `parts[${i}].title`)
+    latin(part.title, `parts[${i}].title`)
     const count = part.sentences.length
-    if (count < 3 || count > 12) wrong(`parts[${i}].sentences`, `it has ${count} Sentences, but must have 3 to 12`)
+    if (count > 0 && count < 3 || count > 12) wrong(`parts[${i}].sentences`, `it has ${count} Sentences, but must have 3 to 12`)
     part.sentences.forEach(({ text }, j) => {
       const where = `parts[${i}].sentences[${j}].text`
       const words = wordsIn(text).length
       if (words > 25) wrong(where, `it has ${words} words, but at most 25 are allowed`)
-      if (!/[.?!]$/.test(text)) wrong(where, 'it must end in . ? or !')
-      english(text, where)
+      if (text && !/[.?!]$/.test(text)) wrong(where, 'it must end in . ? or !')
+      latin(text, where)
     })
   })
   const partIds = scene.parts.map(part => part.id)
@@ -132,10 +134,11 @@ function officialProblems(folder: string, files: Map<string, Buffer>, scene: Sce
     for (const id of Object.keys(sentences)) if (!sentenceIds.includes(id)) wrong(`sentences.${id}`, 'the package has no Sentence with this id', file)
   }
   scene.voices.forEach((voice, i) => {
-    if (voice.sound !== 'm4a') return wrong(`voices[${i}].sound`, 'the official library only uses m4a')
+    if (voice.sound && voice.sound !== 'm4a') return wrong(`voices[${i}].sound`, 'the official library only uses m4a')
     for (const id of sentenceIds) {
       const file = `voices/${voice.id}/${id}.m4a`
-      const message = problemOfSound(files.get(file)!)
+      const sound = files.get(file)
+      const message = sound && problemOfSound(sound)
       if (message) problems.push({ file, message })
     }
   })

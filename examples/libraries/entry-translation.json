@@ -1,0 +1,39 @@
+{
+  "type": "sayready-library",
+  "format": 1,
+  "name": "My class",
+  "packages": [
+    {
+      "id": "a",
+      "version": 1,
+      "format": 1,
+      "url": "a-1.sayready",
+      "size": 700,
+      "title": "a",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "id": "b",
+      "version": 1,
+      "format": 1,
+      "url": "b-1.sayready",
+      "size": 700,
+      "title": "b",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "translations": {
+        "zh-Hans": {
+          "title": 1
+        }
+      }
+    },
+    {
+      "id": "c",
+      "version": 1,
+      "format": 1,
+      "url": "c-1.sayready",
+      "size": 700,
+      "title": "c",
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ]
+}

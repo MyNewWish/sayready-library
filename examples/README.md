@@ -6,13 +6,13 @@ For every package:
 
 - `example`: the file
 - `answer`: `ok` or `refused`
-- `package`, if it's ok: the most important contents. `parts` and `sentences` are numbers, `voices` are ids, and `level` is `null` if there is none
+- `package`, if it's ok: the most important contents. `parts` and `sentences` are numbers, `voices` are ids, `languages` are the translations, and `level` is `null` if there is none
 - `reason`, if it's refused: one of the reasons in `FORMAT.md`. `file` and `where` say which file in the package and which field. They are there where only one answer is possible
 
 For every library:
 
 - `address`: where the index was asked for. `official` is there if it counts as the official library
-- `library`, if it's ok: `packages` are the entries that are shown, with their full address. `leftOut` are the wrong ones: `entry` is the place in the list, from 0, and `where` the wrong field
+- `library`, if it's ok: `packages` are the entries that are shown, with their full address; `needsUpdate` is there if the package has a newer format. `leftOut` are the wrong ones: `entry` is the place in the list, from 0, and `where` the wrong field
 
 Two things to know:
 

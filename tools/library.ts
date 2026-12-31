@@ -1,4 +1,5 @@
 import { parseArgs } from 'node:util'
+import { buildRelease } from './build.ts'
 import { checkLibrary } from './check.ts'
 import { placeOf } from './places.ts'
 import { lastRelease, NotRight, publish } from './publish.ts'
@@ -15,19 +16,20 @@ async function main(): Promise<number> {
   const { values, positionals: [command, given] } = parseArgs({ allowPositionals: true, options: { last: { type: 'string' }, to: { type: 'string' } } })
   if (command === 'check') {
     const last = values.last ? await lastRelease(placeOf(values.last)) : null
-    const { errors, warnings, packages } = checkLibrary(given ?? 'library', last?.release ?? null)
+    const library = checkLibrary(given ?? 'library', last?.release ?? null)
+    const { errors, warnings, packages } = library
     warnings.forEach(warning => console.log(`Warning: ${warning}`))
     if (errors.length > 0) throw new NotRight(errors)
+    buildRelease(library, last?.release ?? null) // some limits only show when everything is packed
     console.log(`Everything is right: ${packages.length} Scenes${values.last ? last ? `, compared with release ${last.number}` : '. There is no release yet' : ''}`)
     return 0
   }
   if (command === 'publish' && values.to) {
-    const release = await publish(given ?? 'library', placeOf(values.to), line => console.log(line))
-    const repository = /^github:(.+)$/.exec(values.to)?.[1]
-    if (!repository) return 0
-    const address = `https://github.com/${repository}/releases/latest/download/index.json`
-    if (release) await waitForRelease(address, release.files.get('index.json')!)
-    return verifyAt(address)
+    const place = placeOf(values.to)
+    const release = await publish(given ?? 'library', place, line => console.log(line))
+    if (!place.address) return 0
+    if (release) await waitForRelease(place.address, release.files.get('index.json')!)
+    return verifyAt(place.address)
   }
   if (command === 'verify' && given) {
     return verifyAt(given)

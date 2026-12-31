@@ -43,7 +43,7 @@ export async function publish(folder: string, place: Place, say: (line: string) 
       for (const [name, file] of release.files) if (arrived.get(name) !== file.length) throw new Error(`${name} didn't arrive completely`)
       await place.publish(draft)
     } catch (error) {
-      await place.discard(draft).catch(problem => say(`Warning: the draft of release ${number} is still there: ${problem}`))
+      await place.discard(draft).catch(problem => say(`Warning: release ${number} was not deleted: ${(problem as Error).message}`))
       throw error
     }
   } finally {

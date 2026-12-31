@@ -78,7 +78,7 @@ How it is counted:
 - A **character** is one UTF-16 unit, as `length` counts in Kotlin, Java, JavaScript and `NSString`.
 - A **word** is what stands between spaces and has at least one letter or digit. So "well-known" is one word, and a dash standing alone is none.
 - Two Sentences have the **same words** if they are equal without capitals and without everything that isn't a letter or digit in each word. "Is it far?" and "Is it FAR!" are the same.
-- `title`, `purpose`, `author`, `license`, the text of a Sentence and the name of a voice are one line. A required text isn't empty and not only spaces.
+- `title`, `purpose`, `author`, `license`, the text of a Sentence and the name of a voice are one line. One line has no control characters, so also no tab. A required text isn't empty and not only spaces, and a Sentence has at least one word.
 - An app doesn't check whether a text is English.
 
 ### `translations/<language>.json`
@@ -198,6 +198,7 @@ An app or tool gives one of these answers. The app has its own words for the use
 | `not-a-package`, `not-a-library` | It isn't a zip, has no `package.json`, or has another `type` |
 | `newer-format` | `format` is higher than the app knows. This isn't a broken file |
 | `damaged` | The zip is cut off, or a size or checksum in it is wrong |
+| `wrong-address` | The index was asked for without HTTPS |
 | `dangerous-name` | A name in the zip isn't allowed |
 | `too-large` | A limit is passed |
 | `wrong-json` | A described file isn't JSON in UTF-8 |
@@ -222,7 +223,7 @@ The check in the library's repository refuses a package that breaks one of these
 - No two packages with the same title.
 - An `id` that was removed is never used again.
 - A published version never changes. Any change needs a higher `version`.
-- The words are in Latin letters.
+- Title, purpose, description, titles of parts and Sentences are in Latin letters.
 - `id` is the name of the package's folder, and every file in the folder is one that this document describes.
 - Every key in a translation belongs to a part or Sentence of the package.
 - Next to `index.json`, each release has `removed.json` with the ids that are never used again. Only tools need it.

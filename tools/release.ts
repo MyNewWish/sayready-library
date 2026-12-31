@@ -11,7 +11,7 @@ export type LastRelease = Release & { packages: Map<string, { version: number, n
 
 export const sha256 = (data: Uint8Array) => createHash('sha256').update(data).digest('hex')
 /** File names in a release are next to its index, so any address will do for reading it. */
-const ANY = 'https://release.invalid/'
+export const ANY = 'https://release.invalid/'
 
 /** Reads a release from [folder]. Throws if anything in it doesn't fit, because the next one is built from it. */
 export function readRelease(folder: string): LastRelease {

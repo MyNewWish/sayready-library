@@ -1,9 +1,9 @@
 import { crc32, inflateRawSync } from 'node:zlib'
 import { Refused, type Reason } from './problems.ts'
 
-export const MOST_PACKAGE_BYTES = 50_000_000
-export const MOST_UNPACKED_BYTES = 200_000_000
-export const MOST_FILES = 10_000
+const MOST_PACKAGE_BYTES = 50_000_000
+const MOST_UNPACKED_BYTES = 200_000_000
+const MOST_FILES = 10_000
 
 const LOCAL = 0x04034b50
 const LISTED = 0x02014b50
@@ -18,11 +18,13 @@ export function readZip(zip: Buffer): Map<string, Buffer> {
   if (zip.length > MOST_PACKAGE_BYTES) refuse('too-large', 'the file is larger than 50 MB')
   const files = new Map<string, Buffer>()
   let left = MOST_UNPACKED_BYTES
+  const names = new Set<string>()
   for (const entry of list(zip)) {
     if (isDangerous(entry.name)) refuse('dangerous-name', 'a name must be a path inside the package, without .. and \\', entry.name)
     if (entry.isLink) refuse('dangerous-name', 'links are not allowed', entry.name)
-    if (entry.name.endsWith('/')) continue
-    if (files.has(entry.name)) refuse('dangerous-name', 'this name is in the zip twice', entry.name)
+    if (names.has(entry.name)) refuse('dangerous-name', 'this name is in the zip twice', entry.name)
+    names.add(entry.name)
+    if (entry.name.endsWith('/')) continue // a folder
     if (files.size === MOST_FILES) refuse('too-large', 'it has more than 10,000 files')
     const data = unpack(zip, entry, left)
     left -= data.length

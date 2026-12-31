@@ -76,6 +76,9 @@ export class Fields {
     return undefined
   }
 
+  /** The fields of an object inside this one, found at [path]. */
+  inside(value: unknown, path: string): Fields { return new Fields(value, path, this.report) }
+
   /** What [read] makes of each value in a list. [read] gets the values' own path. */
   list<T>(name: string, { least = 0, most = Infinity, required = false }, read: (value: unknown, path: string) => T): T[] {
     const value = this.raw(name)
@@ -89,8 +92,8 @@ export class Fields {
 
   texts(name: string, rules: { least?: number, most?: number }, mostCharacters = Infinity): string[] {
     return this.list(name, rules, (value, where) => {
-      if (typeof value === 'string' && value.trim() !== '' && value.length <= mostCharacters) return value
-      this.report({ reason: 'wrong-field', where, message: `it must be a text${mostCharacters < Infinity ? ` of at most ${mostCharacters} characters` : ''}` })
+      if (typeof value === 'string' && value.trim() !== '' && isOneLine(value) && value.length <= mostCharacters) return value
+      this.report({ reason: 'wrong-field', where, message: `it must be one line of text${mostCharacters < Infinity ? ` with at most ${mostCharacters} characters` : ''}` })
       return ''
     })
   }

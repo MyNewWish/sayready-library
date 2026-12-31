@@ -22,6 +22,7 @@ export type LeftOut = { entry: number, where: string, message: string }
 export function readLibrary(index: Uint8Array, { address, official = false }: { address: string, official?: boolean }): LibraryAnswer {
   return orRefused(() => {
     if (index.length > MOST_INDEX_BYTES) throw new Refused({ reason: 'too-large', message: 'the index is larger than 5 MB' })
+    if (!isHttps(address)) throw new Refused({ reason: 'wrong-address', message: 'the address of the index must begin with https://' })
     const stop = (problem: Problem): never => { throw new Refused(problem) }
     const fields = new Fields(parseJson(index), '', stop)
     fields.checkTypeAndFormat('sayready-library', 'not-a-library', stop)
@@ -56,16 +57,20 @@ function patient<T>(read: () => T): T | Refused {
   }
 }
 
+export const isHttps = (address: string) => URL.parse(address)?.protocol === 'https:'
+
 export const readCategory = (fields: Fields): Category =>
   ({ id: fields.id('id') ?? '', name: fields.text('name', { required: true }) ?? '', translations: fields.textByKey('translations') })
 
+/** [fields] stop at the first wrong one, so nothing is missing at the end. */
 function readEntry(fields: Fields, index: string, official: boolean): LibraryEntry {
   const id = fields.id('id')!
   const version = fields.wholeNumber('version')!
   const format = fields.wholeNumber('format')!
   const title = fields.text('title', { required: true, most: 40 })!
   const url = fields.text('url', { required: true })!
-  const address = addressOf(url, index) ?? fields.wrong('url', 'it must be a path in the folder of the index, or an HTTPS address on the same host')!
+  const address = addressOf(url, index)
+  if (!address) fields.wrong('url', 'it must be a path in the folder of the index, or an HTTPS address on the same host')
   const size = fields.wholeNumber('size')!
   const sha256 = fields.text('sha256', { required: official })
   if (sha256 !== undefined && !/^[0-9a-f]{64}$/.test(sha256)) fields.wrong('sha256', 'it must be 64 characters, 0–9 and a–f')
@@ -78,12 +83,12 @@ function readEntry(fields: Fields, index: string, official: boolean): LibraryEnt
   fields.wholeNumber('sentences', false)
   fields.texts('firstSentences', { most: 3 })
   fields.list('voices', { most: 10 }, (value, path) => {
-    const voice = new Fields(value, path, problem => fields.wrong(problem.where!, problem.message))
+    const voice = fields.inside(value, path)
     voice.text('name', { required: true, most: 30 })
     voice.language('accent')
   })
   fields.byLanguage('translations', readTranslatedTexts)
-  return { id, version, title, address, size, needsUpdate: format > FORMAT, ...given({ sha256 }) }
+  return { id, version, title, address: address!, size, needsUpdate: format > FORMAT, ...given({ sha256 }) }
 }
 
 /** The full address of [url] in the library whose index was asked for at [index], or null if it isn't allowed. */

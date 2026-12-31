@@ -15,7 +15,10 @@ export type Place = {
   uploaded(draft: string): Promise<Map<string, number>>
   /** Makes the draft the latest release. */
   publish(draft: string): Promise<void>
+  /** Deletes the draft. Never deletes a release that can be seen. */
   discard(draft: string): Promise<void>
+  /** Where everybody can load the index of the latest release, if it's online. */
+  address?: string
 }
 
 /** `github:<owner>/<repository>`, or a folder. */
@@ -79,6 +82,12 @@ export function gitHubPlace(repository: string, run: Run = gh): Place {
       return new Map(assets.map(({ name, size }) => [name, size]))
     },
     async publish(draft) { await run(['release', 'edit', draft, ...inRepository, '--draft=false', '--latest']) },
-    async discard(draft) { await run(['release', 'delete', draft, ...inRepository, '--yes']) },
+    async discard(draft) {
+      // publishing can work although its answer got lost
+      const { isDraft } = JSON.parse(await run(['release', 'view', draft, ...inRepository, '--json', 'isDraft'])) as { isDraft: boolean }
+      if (!isDraft) throw new Error(`${draft} is already published, so it stays`)
+      await run(['release', 'delete', draft, ...inRepository, '--yes'])
+    },
+    address: `https://github.com/${repository}/releases/latest/download/index.json`,
   }
 }

@@ -10,12 +10,12 @@ const examples = join(import.meta.dirname, '..', 'examples')
 const expected = JSON.parse(readFileSync(join(examples, 'expected.json'), 'utf8'))
 
 /** The answer without the words that only people read. */
-const place = (problem: { reason: string, file?: string, where?: string }) =>
+const reasonOf = (problem: { reason: string, file?: string, where?: string }) =>
   ({ reason: problem.reason, ...(problem.file ? { file: problem.file } : {}), ...(problem.where ? { where: problem.where } : {}) })
 
 for (const { example, about, ...answer } of expected.packages) test(`${example}: ${about}`, () => {
   const read = readPackage(readFileSync(join(examples, example)))
-  assert.deepEqual(read.answer === 'refused' ? { answer: read.answer, ...place(read.problems[0]!) } : {
+  assert.deepEqual(read.answer === 'refused' ? { answer: read.answer, ...reasonOf(read.problems[0]!) } : {
     answer: read.answer,
     package: {
       id: read.package.id, version: read.package.version, title: read.package.title, level: read.package.level ?? null,
@@ -27,7 +27,7 @@ for (const { example, about, ...answer } of expected.packages) test(`${example}:
 
 for (const { example, about, address, official, ...answer } of expected.libraries) test(`${example}: ${about}`, () => {
   const read = readLibrary(readFileSync(join(examples, example)), { address, official })
-  assert.deepEqual(read.answer === 'refused' ? { answer: read.answer, ...place(read.problems[0]!) } : {
+  assert.deepEqual(read.answer === 'refused' ? { answer: read.answer, ...reasonOf(read.problems[0]!) } : {
     answer: read.answer,
     library: {
       name: read.library.name, categories: read.library.categories.map(c => c.id),

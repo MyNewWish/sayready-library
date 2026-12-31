@@ -1,7 +1,7 @@
 /** Why a package or library is refused. FORMAT.md explains each. */
 export type Reason =
   | 'not-a-package' | 'not-a-library' | 'newer-format' | 'damaged' | 'dangerous-name'
-  | 'too-large' | 'wrong-json' | 'wrong-field' | 'missing-file'
+  | 'wrong-address' | 'too-large' | 'wrong-json' | 'wrong-field' | 'missing-file'
 
 export type Problem = {
   reason: Reason

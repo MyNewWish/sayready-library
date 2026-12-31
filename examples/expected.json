@@ -256,6 +256,20 @@
       "file": "voices/emma/s1.wav"
     },
     {
+      "example": "packages/bad-password.sayready",
+      "about": "package.json needs a password",
+      "answer": "refused",
+      "reason": "damaged",
+      "file": "package.json"
+    },
+    {
+      "example": "packages/bad-compression.sayready",
+      "about": "Compressed with bzip2, which not every phone can read",
+      "answer": "refused",
+      "reason": "damaged",
+      "file": "package.json"
+    },
+    {
       "example": "packages/bad-too-large-unpacked.sayready",
       "about": "A small file that unpacks to 220 MB",
       "answer": "refused",
@@ -308,6 +322,13 @@
       "answer": "refused",
       "reason": "dangerous-name",
       "file": "package.json"
+    },
+    {
+      "example": "packages/bad-folder-twice.sayready",
+      "about": "The same folder is in the zip twice",
+      "answer": "refused",
+      "reason": "dangerous-name",
+      "file": "x/"
     },
     {
       "example": "packages/bad-json.sayready",
@@ -428,6 +449,14 @@
       "where": "title"
     },
     {
+      "example": "packages/bad-title-two-lines.sayready",
+      "about": "A title of two lines",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "title"
+    },
+    {
       "example": "packages/bad-no-parts.sayready",
       "about": "Without parts",
       "answer": "refused",
@@ -458,6 +487,22 @@
       "reason": "wrong-field",
       "file": "package.json",
       "where": "parts[0].id"
+    },
+    {
+      "example": "packages/bad-part-id-letters.sayready",
+      "about": "Another letter in the id of a part",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "parts[0].id"
+    },
+    {
+      "example": "packages/bad-part-title-two-lines.sayready",
+      "about": "The title of a part has two lines",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "parts[0].title"
     },
     {
       "example": "packages/bad-part-id-twice.sayready",
@@ -506,6 +551,22 @@
       "reason": "wrong-field",
       "file": "package.json",
       "where": "parts[0].sentences[1].id"
+    },
+    {
+      "example": "packages/bad-sentence-id-letters.sayready",
+      "about": "Another letter in the id of a Sentence",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "parts[0].sentences[1].id"
+    },
+    {
+      "example": "packages/bad-sentence-two-lines.sayready",
+      "about": "A Sentence of two lines",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "parts[0].sentences[1].text"
     },
     {
       "example": "packages/bad-sentence-id-twice.sayready",
@@ -572,6 +633,22 @@
       "where": "author"
     },
     {
+      "example": "packages/bad-author-two-lines.sayready",
+      "about": "The author has two lines",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "author"
+    },
+    {
+      "example": "packages/bad-license-two-lines.sayready",
+      "about": "The license has two lines",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "license"
+    },
+    {
       "example": "packages/bad-license.sayready",
       "about": "The license isn't a text",
       "answer": "refused",
@@ -594,6 +671,30 @@
       "reason": "wrong-field",
       "file": "package.json",
       "where": "voices[0].id"
+    },
+    {
+      "example": "packages/bad-voice-id-letters.sayready",
+      "about": "Another letter in the id of a voice",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "voices[0].id"
+    },
+    {
+      "example": "packages/bad-voice-name-two-lines.sayready",
+      "about": "The name of a voice has two lines",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "voices[0].name"
+    },
+    {
+      "example": "packages/bad-no-voice-sound.sayready",
+      "about": "A voice without sound",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "voices[0].sound"
     },
     {
       "example": "packages/bad-voice-id-twice.sayready",
@@ -1116,6 +1217,292 @@
       }
     },
     {
+      "example": "libraries/entry-category.json",
+      "about": "The category isn't an id",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "category"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-purpose-too-long.json",
+      "about": "A purpose of 101 characters",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "purpose"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-description-too-long.json",
+      "about": "A description of 301 characters",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "description"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-author.json",
+      "about": "The author isn't a text",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "author"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-license.json",
+      "about": "The license isn't a text",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "license"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-too-many-parts.json",
+      "about": "11 parts",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "parts"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-part-two-lines.json",
+      "about": "The title of a part has two lines",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "parts[0]"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-sentences.json",
+      "about": "The number of Sentences is a text",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "sentences"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-too-many-voices.json",
+      "about": "11 voices",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "voices"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-voice-name.json",
+      "about": "A voice without name",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "voices[0].name"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-translation.json",
+      "about": "A translated title is a number",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "translations.zh-Hans.title"
+          }
+        ]
+      }
+    },
+    {
       "example": "libraries/entry-no-url.json",
       "about": "An entry without address",
       "address": "https://example.com/library/index.json",
@@ -1355,6 +1742,13 @@
       "address": "https://example.com/library/index.json",
       "answer": "refused",
       "reason": "wrong-json"
+    },
+    {
+      "example": "libraries/bad-address-http.json",
+      "about": "The index itself was asked for without HTTPS",
+      "address": "http://example.com/library/index.json",
+      "answer": "refused",
+      "reason": "wrong-address"
     },
     {
       "example": "libraries/bad-type.json",

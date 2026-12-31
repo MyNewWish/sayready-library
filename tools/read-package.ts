@@ -13,8 +13,8 @@ export type ScenePackage = {
 export type PackageAnswer =
   /** [files] are only those that the format describes, without the folder around them. */
   | { answer: 'ok', package: ScenePackage, files: Map<string, Buffer> }
-  /** The first problem is the one reason that an app gives. */
-  | { answer: 'refused', problems: Problem[] }
+  /** The first problem is the one reason that an app gives. [read] is for a check that looks further; wrong fields in it are empty. */
+  | { answer: 'refused', problems: Problem[], read?: { package: ScenePackage, files: Map<string, Buffer> } }
 
 const SOUNDS = ['m4a', 'mp3', 'wav']
 const MOST_WORDS_IN_PART = 300
@@ -56,7 +56,7 @@ export function readPackageFiles(files: Map<string, Buffer>): PackageAnswer {
       if (sound) used.set(file, sound)
       else problems.push({ reason: 'missing-file', file, message: `voice "${voice.id}" has no sound for Sentence "${id}"` })
     }
-    return problems.length > 0 ? { answer: 'refused', problems } : { answer: 'ok', package: scene, files: used }
+    return problems.length > 0 ? { answer: 'refused', problems, read: { package: scene, files: used } } : { answer: 'ok', package: scene, files: used }
   })
 }
 
@@ -66,7 +66,6 @@ function readScene(fields: Fields): ScenePackage {
   const sentenceIds = new Set<string>()
   const said = new Set<string>()
   const voiceIds = new Set<string>()
-  const report = (path: string) => (value: unknown) => new Fields(value, path, problem => fields.wrong(problem.where!, problem.message))
 
   /** An id that isn't in [others] yet. */
   const newId = (of: Fields, others: Set<string>) => {
@@ -80,13 +79,13 @@ function readScene(fields: Fields): ScenePackage {
   const version = fields.wholeNumber('version') ?? 0
   const title = fields.text('title', { required: true, most: 40 }) ?? ''
   const parts = fields.list('parts', { required: true, least: 1, most: 10 }, (value, path): Part => {
-    const part = report(path)(value)
+    const part = fields.inside(value, path)
     let words = 0
     const read: Part = {
       id: newId(part, partIds),
       title: part.text('title', { required: true, most: 40 }) ?? '',
       sentences: part.list('sentences', { required: true, least: 1 }, (item, place): Sentence => {
-        const sentence = report(place)(item)
+        const sentence = fields.inside(item, place)
         const id = newId(sentence, sentenceIds)
         const text = sentence.text('text', { required: true }) ?? ''
         const same = sameWords(text)
@@ -107,7 +106,7 @@ function readScene(fields: Fields): ScenePackage {
   const author = fields.text('author')
   const license = fields.text('license')
   const voices = fields.list('voices', { most: 10 }, (value, path): Voice => {
-    const voice = report(path)(value)
+    const voice = fields.inside(value, path)
     const id = newId(voice, voiceIds)
     const name = voice.text('name', { required: true, most: 30 }) ?? ''
     const accent = voice.language('accent')
