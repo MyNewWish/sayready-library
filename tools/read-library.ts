@@ -1,5 +1,5 @@
 import { Fields, FORMAT, GENDERS, parseJson } from './fields.ts'
-import { given, readTranslatedTexts } from './read-package.ts'
+import { given, MOST_VOICES, readTranslatedTexts } from './read-package.ts'
 import { orRefused, Refused, type Problem } from './problems.ts'
 
 export const MOST_INDEX_BYTES = 5_000_000
@@ -86,7 +86,7 @@ function readEntry(fields: Fields, index: string, official: boolean): LibraryEnt
   fields.texts('parts', { least: 1, most: 10 }, 40)
   fields.wholeNumber('sentences', false)
   fields.texts('firstSentences', { most: 3 })
-  const voices = fields.list('voices', { most: 10 }, (value, path) => {
+  const voices = fields.list('voices', { most: MOST_VOICES }, (value, path) => {
     const voice = fields.inside(value, path)
     return { id: voice.id('id')!, ...readFile(voice, index, official) }
   })

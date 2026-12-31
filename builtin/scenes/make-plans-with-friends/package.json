@@ -1,0 +1,105 @@
+{
+  "type": "sayready-package",
+  "format": 1,
+  "id": "make-plans-with-friends",
+  "version": 1,
+  "level": "intermediate",
+  "category": "social",
+  "title": "Make plans with friends",
+  "purpose": "Suggest something, find a time and change a plan",
+  "description": "Invite, invitation, dinner, party, movie, cancel, late, weekend",
+  "author": "MyNewWish",
+  "license": "CC BY-SA 4.0",
+  "parts": [
+    {
+      "id": "suggest-something",
+      "title": "Suggest something",
+      "sentences": [
+        {
+          "id": "s1",
+          "text": "Are you doing anything on Friday night?"
+        },
+        {
+          "id": "s2",
+          "text": "I was thinking we could try that new Italian place."
+        },
+        {
+          "id": "s3",
+          "text": "I'm not really in the mood for a movie."
+        },
+        {
+          "id": "s4",
+          "text": "How about meeting a little earlier instead?"
+        },
+        {
+          "id": "s5",
+          "text": "Let me check my calendar and get back to you."
+        },
+        {
+          "id": "s6",
+          "text": "Feel free to bring your sister along."
+        }
+      ]
+    },
+    {
+      "id": "change-the-plan",
+      "title": "Change the plan",
+      "sentences": [
+        {
+          "id": "s7",
+          "text": "Something came up at work, so I'll be late."
+        },
+        {
+          "id": "s8",
+          "text": "Would you mind if we moved it to Sunday?"
+        },
+        {
+          "id": "s9",
+          "text": "I'm sorry to cancel at the last minute."
+        },
+        {
+          "id": "s10",
+          "text": "Don't worry about it, these things happen."
+        },
+        {
+          "id": "s11",
+          "text": "I'll make it up to you next week."
+        },
+        {
+          "id": "s12",
+          "text": "I'm glad we finally found a time."
+        }
+      ]
+    }
+  ],
+  "voices": [
+    {
+      "id": "kokoro-af-heart",
+      "name": "Heart",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-af-alloy",
+      "name": "Alloy",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-am-echo",
+      "name": "Echo",
+      "accent": "en-US",
+      "gender": "male",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-am-adam",
+      "name": "Adam",
+      "accent": "en-US",
+      "gender": "male",
+      "sound": "m4a"
+    }
+  ]
+}

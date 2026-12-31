@@ -8,6 +8,7 @@ Scenes for practicing spoken English, one folder each in `library/scenes`. Insta
 
 ## What the files don't tell you
 
+- `builtin/` has the Scenes that ship inside the app, with four voices. It is a library of its own and never part of a release. A Scene there and one in `library/` never have the same `id`. For its sounds: `python tools/voices.py --library builtin make …`
 - `index.json`, sizes and checksums are always made by `build` and `publish`. To change the index, change `library/`
 - This repository is public. Commit only what belongs to the library: name files in `git add`, and keep tickets, plans, personal data and paths of a computer out of files and commit messages
 - `main` and `release` change only through pull requests. `release` is what users get

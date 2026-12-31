@@ -1,0 +1,105 @@
+{
+  "type": "sayready-package",
+  "format": 1,
+  "id": "at-the-supermarket",
+  "version": 1,
+  "level": "beginner",
+  "category": "daily-life",
+  "title": "At the supermarket",
+  "purpose": "Find what you need and pay for it",
+  "description": "Shopping, groceries, store, price, cash, card, bag, receipt",
+  "author": "MyNewWish",
+  "license": "CC BY-SA 4.0",
+  "parts": [
+    {
+      "id": "find-things",
+      "title": "Find things",
+      "sentences": [
+        {
+          "id": "s1",
+          "text": "Excuse me, where is the bread?"
+        },
+        {
+          "id": "s2",
+          "text": "I'm looking for fresh apples."
+        },
+        {
+          "id": "s3",
+          "text": "Do you have any brown sugar?"
+        },
+        {
+          "id": "s4",
+          "text": "How much are these tomatoes?"
+        },
+        {
+          "id": "s5",
+          "text": "That's a good price."
+        },
+        {
+          "id": "s6",
+          "text": "I'll take six eggs, please."
+        }
+      ]
+    },
+    {
+      "id": "pay",
+      "title": "Pay",
+      "sentences": [
+        {
+          "id": "s7",
+          "text": "Is this the end of the line?"
+        },
+        {
+          "id": "s8",
+          "text": "Can I pay by card?"
+        },
+        {
+          "id": "s9",
+          "text": "I need a bag, please."
+        },
+        {
+          "id": "s10",
+          "text": "I think this price is wrong."
+        },
+        {
+          "id": "s11",
+          "text": "Can I have the receipt, please?"
+        },
+        {
+          "id": "s12",
+          "text": "Thank you, have a nice day!"
+        }
+      ]
+    }
+  ],
+  "voices": [
+    {
+      "id": "kokoro-af-heart",
+      "name": "Heart",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-af-alloy",
+      "name": "Alloy",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-am-echo",
+      "name": "Echo",
+      "accent": "en-US",
+      "gender": "male",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-am-adam",
+      "name": "Adam",
+      "accent": "en-US",
+      "gender": "male",
+      "sound": "m4a"
+    }
+  ]
+}

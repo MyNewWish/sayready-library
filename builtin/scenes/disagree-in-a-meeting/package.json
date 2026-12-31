@@ -1,0 +1,105 @@
+{
+  "type": "sayready-package",
+  "format": 1,
+  "id": "disagree-in-a-meeting",
+  "version": 1,
+  "level": "advanced",
+  "category": "work",
+  "title": "Disagree in a meeting",
+  "purpose": "Question a plan politely and find a compromise",
+  "description": "Business, team, discussion, opinion, risk, budget, deadline, negotiate, compromise",
+  "author": "MyNewWish",
+  "license": "CC BY-SA 4.0",
+  "parts": [
+    {
+      "id": "raise-your-doubts",
+      "title": "Raise your doubts",
+      "sentences": [
+        {
+          "id": "s1",
+          "text": "I see where you're coming from, but I'm not entirely convinced."
+        },
+        {
+          "id": "s2",
+          "text": "What worries me is how little time we've set aside for testing."
+        },
+        {
+          "id": "s3",
+          "text": "Have we considered what happens if the supplier lets us down?"
+        },
+        {
+          "id": "s4",
+          "text": "The figures look promising, although they're based on a single month."
+        },
+        {
+          "id": "s5",
+          "text": "With all due respect, I think we're solving the wrong problem."
+        },
+        {
+          "id": "s6",
+          "text": "I'd rather raise this now than be surprised by it later."
+        }
+      ]
+    },
+    {
+      "id": "find-a-compromise",
+      "title": "Find a compromise",
+      "sentences": [
+        {
+          "id": "s7",
+          "text": "Let's take a step back and look at what we actually agree on."
+        },
+        {
+          "id": "s8",
+          "text": "Suppose we started with a small group of customers instead."
+        },
+        {
+          "id": "s9",
+          "text": "I could live with that, provided we review it in three months."
+        },
+        {
+          "id": "s10",
+          "text": "That would give us the evidence we need without risking the whole budget."
+        },
+        {
+          "id": "s11",
+          "text": "Unless anyone objects, I'll write up what we've decided."
+        },
+        {
+          "id": "s12",
+          "text": "I appreciate how openly we've been able to discuss this."
+        }
+      ]
+    }
+  ],
+  "voices": [
+    {
+      "id": "kokoro-af-heart",
+      "name": "Heart",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-af-alloy",
+      "name": "Alloy",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-am-echo",
+      "name": "Echo",
+      "accent": "en-US",
+      "gender": "male",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-am-adam",
+      "name": "Adam",
+      "accent": "en-US",
+      "gender": "male",
+      "sound": "m4a"
+    }
+  ]
+}

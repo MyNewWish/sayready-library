@@ -1,0 +1,105 @@
+{
+  "type": "sayready-package",
+  "format": 1,
+  "id": "my-day",
+  "version": 1,
+  "level": "beginner",
+  "category": "daily-life",
+  "title": "My day",
+  "purpose": "Talk about the time, your day and the weather",
+  "description": "Daily routine, morning, evening, time, weekend, weather",
+  "author": "MyNewWish",
+  "license": "CC BY-SA 4.0",
+  "parts": [
+    {
+      "id": "morning-to-evening",
+      "title": "From morning to evening",
+      "sentences": [
+        {
+          "id": "s1",
+          "text": "I get up at seven every morning."
+        },
+        {
+          "id": "s2",
+          "text": "I take a shower and get dressed."
+        },
+        {
+          "id": "s3",
+          "text": "I start work at nine."
+        },
+        {
+          "id": "s4",
+          "text": "We have a short break at noon."
+        },
+        {
+          "id": "s5",
+          "text": "I come home at six in the evening."
+        },
+        {
+          "id": "s6",
+          "text": "I read a book before I go to sleep."
+        }
+      ]
+    },
+    {
+      "id": "weekend-and-weather",
+      "title": "Weekend and weather",
+      "sentences": [
+        {
+          "id": "s7",
+          "text": "What are you doing this weekend?"
+        },
+        {
+          "id": "s8",
+          "text": "I want to visit my parents."
+        },
+        {
+          "id": "s9",
+          "text": "It's sunny and warm today."
+        },
+        {
+          "id": "s10",
+          "text": "I think it will rain tomorrow."
+        },
+        {
+          "id": "s11",
+          "text": "Please take an umbrella with you."
+        },
+        {
+          "id": "s12",
+          "text": "Let's stay home and watch a movie."
+        }
+      ]
+    }
+  ],
+  "voices": [
+    {
+      "id": "kokoro-af-heart",
+      "name": "Heart",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-af-alloy",
+      "name": "Alloy",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-am-echo",
+      "name": "Echo",
+      "accent": "en-US",
+      "gender": "male",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-am-adam",
+      "name": "Adam",
+      "accent": "en-US",
+      "gender": "male",
+      "sound": "m4a"
+    }
+  ]
+}

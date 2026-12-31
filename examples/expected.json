@@ -136,6 +136,23 @@
       }
     },
     {
+      "example": "packages/good-times-unknown-id.sayready",
+      "about": "Times of a Sentence that the package doesn't have are ignored",
+      "answer": "ok",
+      "package": {
+        "id": "at-the-bakery",
+        "version": 1,
+        "title": "At the bakery",
+        "level": null,
+        "parts": 1,
+        "sentences": 2,
+        "voices": [
+          "emma"
+        ],
+        "languages": []
+      }
+    },
+    {
       "example": "packages/good-bom.sayready",
       "about": "package.json begins with a BOM",
       "answer": "ok",
@@ -270,7 +287,7 @@
       "about": "A sound unpacks to 201 MB, but the zip says 1,000 bytes",
       "answer": "refused",
       "reason": "damaged",
-      "file": "voices/emma/s1.wav"
+      "file": "voices/emma.wav"
     },
     {
       "example": "packages/bad-password.sayready",
@@ -675,7 +692,7 @@
     },
     {
       "example": "packages/bad-too-many-voices.sayready",
-      "about": "11 voices",
+      "about": "31 voices",
       "answer": "refused",
       "reason": "wrong-field",
       "file": "package.json",
@@ -755,10 +772,64 @@
     },
     {
       "example": "packages/bad-missing-sound.sayready",
-      "about": "A voice without the sound of one Sentence",
+      "about": "A voice without its sound",
       "answer": "refused",
       "reason": "missing-file",
-      "file": "voices/emma/s2.m4a"
+      "file": "voices/emma.m4a"
+    },
+    {
+      "example": "packages/bad-missing-times.sayready",
+      "about": "A voice without the times of its Sentences",
+      "answer": "refused",
+      "reason": "missing-file",
+      "file": "voices/emma.json"
+    },
+    {
+      "example": "packages/bad-times-json.sayready",
+      "about": "The times aren't JSON",
+      "answer": "refused",
+      "reason": "wrong-json",
+      "file": "voices/emma.json"
+    },
+    {
+      "example": "packages/bad-times-sentence.sayready",
+      "about": "One Sentence has no times",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "voices/emma.json",
+      "where": "s2"
+    },
+    {
+      "example": "packages/bad-times-one-number.sayready",
+      "about": "Only the start of a Sentence",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "voices/emma.json",
+      "where": "s2"
+    },
+    {
+      "example": "packages/bad-times-end-before-start.sayready",
+      "about": "A Sentence that ends when it starts",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "voices/emma.json",
+      "where": "s2"
+    },
+    {
+      "example": "packages/bad-times-negative.sayready",
+      "about": "A Sentence that starts before the sound",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "voices/emma.json",
+      "where": "s2"
+    },
+    {
+      "example": "packages/bad-times-not-whole.sayready",
+      "about": "Times that are not whole milliseconds",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "voices/emma.json",
+      "where": "s2"
     },
     {
       "example": "packages/bad-translation-json.sayready",
@@ -1759,7 +1830,7 @@
     },
     {
       "example": "libraries/entry-too-many-voices.json",
-      "about": "11 voices",
+      "about": "31 voices",
       "address": "https://example.com/library/index.json",
       "answer": "ok",
       "library": {

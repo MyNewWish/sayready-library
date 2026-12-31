@@ -139,6 +139,16 @@
       "voice": "af_aoede",
       "license": "Apache-2.0",
       "source": "https://huggingface.co/hexgrad/Kokoro-82M"
+    },
+    {
+      "id": "kokoro-am-puck",
+      "name": "Puck",
+      "accent": "en-US",
+      "gender": "male",
+      "model": "kokoro",
+      "voice": "am_puck",
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M"
     }
   ]
 }

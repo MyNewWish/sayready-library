@@ -41,7 +41,7 @@
         },
         {
           "id": "s7",
-          "text": "It's cold today, so wear a warm sweater."
+          "text": "It's cold today, so take a warm sweater."
         },
         {
           "id": "s8",
@@ -175,7 +175,7 @@
         },
         {
           "id": "s36",
-          "text": "Turn left at the next street."
+          "text": "Turn left after the school."
         },
         {
           "id": "s37",
@@ -258,6 +258,48 @@
       "name": "Lily",
       "accent": "en-GB",
       "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-af-sky",
+      "name": "Sky",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-af-river",
+      "name": "River",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-af-jessica",
+      "name": "Jessica",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-af-alloy",
+      "name": "Alloy",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-af-aoede",
+      "name": "Aoede",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-am-puck",
+      "name": "Puck",
+      "accent": "en-US",
+      "gender": "male",
       "sound": "m4a"
     }
   ]

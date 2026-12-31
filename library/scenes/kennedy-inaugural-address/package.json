@@ -107,5 +107,105 @@
         }
       ]
     }
+  ],
+  "voices": [
+    {
+      "id": "kokoro-af-heart",
+      "name": "Heart",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-bf-emma",
+      "name": "Emma",
+      "accent": "en-GB",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-bm-george",
+      "name": "George",
+      "accent": "en-GB",
+      "gender": "male",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-af-bella",
+      "name": "Bella",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-am-liam",
+      "name": "Liam",
+      "accent": "en-US",
+      "gender": "male",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-bf-isabella",
+      "name": "Isabella",
+      "accent": "en-GB",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-bm-daniel",
+      "name": "Daniel",
+      "accent": "en-GB",
+      "gender": "male",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-af-sarah",
+      "name": "Sarah",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-bf-lily",
+      "name": "Lily",
+      "accent": "en-GB",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-af-sky",
+      "name": "Sky",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-af-river",
+      "name": "River",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-af-alloy",
+      "name": "Alloy",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-af-aoede",
+      "name": "Aoede",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-am-puck",
+      "name": "Puck",
+      "accent": "en-US",
+      "gender": "male",
+      "sound": "m4a"
+    }
   ]
 }

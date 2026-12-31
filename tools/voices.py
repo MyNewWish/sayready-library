@@ -9,24 +9,31 @@ Needs what is already on the computer: ffmpeg, the voice server chorus-tts, and 
 """
 import argparse
 import array
+import hashlib
 import json
 import math
 import os
 import re
-import shutil
 import subprocess
 import sys
-import tempfile
 import urllib.request
 
 SERVER = os.environ.get('CHORUS_TTS', 'http://localhost:8555')
-MOST_VOICES = 10
-OTHER_SPEEDS = [1.0, 0.95, 0.85]
+MOST_VOICES = 30
+OTHER_SPEEDS = [1.0, 0.95, 0.85, 0.9, 1.05, 0.8]
 LOUDNESS = -19  # dB while speaking
+RATE = 24000  # samples in a second
+BITS = '32k'
+PAUSE = 500  # milliseconds between two Sentences
 
-LIBRARY = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'library')
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+LIBRARY = os.path.join(ROOT, 'library')
+# Every sound that was made and what was heard, so that a second run only does what is new. It can be deleted at any time
+CACHE = os.path.join(ROOT, 'build', 'voices')
 # The same words for every voice, with a question, a number and a longer Sentence, so that people can compare them
-PREVIEW = {'preview': "Hello! This is how I sound. Shall we practice together? Listen to each sentence first, take a breath, and then say it. It only takes ten minutes a day."}
+# Spoken in one go; the line breaks make the model wait a little between Sentences
+PREVIEW = {'preview': 'Hello! This is how I sound.\nShall we practice together?\nListen to each sentence first, take a breath, and then say it.\n'
+                      'It only takes ten minutes a day.'}
 # Models whose license allows sharing the sounds of all their voices. For others, find out the license of the single voice
 LICENSES = {'kokoro': ('Apache-2.0', 'https://huggingface.co/hexgrad/Kokoro-82M')}
 
@@ -36,8 +43,10 @@ LICENSES = {'kokoro': ('Apache-2.0', 'https://huggingface.co/hexgrad/Kokoro-82M'
 BRITISH = {'colour': 'color', 'neighbour': 'neighbor', 'favour': 'favor', 'flavour': 'flavor', 'honour': 'honor', 'labour': 'labor',
            'humour': 'humor', 'behaviour': 'behavior', 'centre': 'center', 'theatre': 'theater', 'metre': 'meter', 'litre': 'liter',
            'grey': 'gray', 'programme': 'program', 'travell': 'travel', 'cancell': 'cancel', 'organis': 'organiz', 'realis': 'realiz',
-           'apologis': 'apologiz', 'recognis': 'recogniz', 'cheque': 'check', 'jewellery': 'jewelry', 'pyjama': 'pajama', 'tyre': 'tire',
+           'apologis': 'apologiz', 'recognis': 'recogniz', 'symbolis': 'symboliz', 'cheque': 'check', 'jewellery': 'jewelry', 'pyjama': 'pajama', 'tyre': 'tire',
            'licence': 'license', 'okay': 'ok'}
+# Words that sound exactly the same, so listening can't tell them apart
+SAME_SOUND = {'too': 'two', 'hear': 'here'}
 SHORT = {"n't": ' not', "'re": ' are', "'ll": ' will', "'ve": ' have', "'m": ' am', "'s": ' is', "'d": ' would'}
 ONES = ('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen '
         'eighteen nineteen').split()
@@ -61,6 +70,8 @@ def spoken(text):
         text = re.sub(re.escape(short) + r'\b', whole, text)
     text = re.sub(r'(?<=\d),(?=\d{3})', '', text)
     text = re.sub(r'\d{1,6}(?!\d)', lambda m: f' {in_words(int(m[0]))} ', text)
+    for word, same in SAME_SOUND.items():
+        text = re.sub(rf'\b{word}\b', same, text)
     for british, american in BRITISH.items():
         text = text.replace(british, american)
     return re.sub(r'[^a-z0-9]', '', text)
@@ -71,18 +82,18 @@ def spoken(text):
 def make_clear(sentences, voices, speed, make, hear):
     """Makes every sound, and again at other speeds if it isn't heard as written.
 
-    make(voice, [(id, text)], speed) gives a file for each id; hear(file) gives the text.
-    Returns the files that are clear, and what was heard in place of the others, both as {voice: {id: …}}.
+    make(voice, [(id, text)], speed) gives a sound for each id; hear(sound, text) gives what was heard.
+    Returns the sounds that are clear, and what was heard in place of the others, both as {voice: {id: …}}.
     """
     clear, misheard = {}, {}
     for voice in voices:
         clear[voice], misheard[voice] = {}, {}
         left = dict(sentences)
         for attempt in [speed] + [s for s in OTHER_SPEEDS if s != speed]:
-            for id, file in make(voice, list(left.items()), attempt).items():
-                heard = hear(file)
+            for id, sound in make(voice, list(left.items()), attempt).items():
+                heard = hear(sound, sentences[id])
                 if spoken(heard) == spoken(sentences[id]):
-                    clear[voice][id] = file
+                    clear[voice][id] = sound
                     misheard[voice].pop(id, None)
                     del left[id]
                 else:
@@ -90,6 +101,27 @@ def make_clear(sentences, voices, speed, make, hear):
             if not left:
                 break
     return clear, misheard
+
+
+def misheard_in(sounds, sentences, hear):
+    """What was heard in place of a Sentence in finished [sounds], as {id: …}. None of them is made again."""
+    heard = {id: hear(sound, sentences[id]) for id, sound in sounds.items()}
+    return {id: text.strip() for id, text in heard.items() if spoken(text) != spoken(sentences[id])}
+
+
+def join(sounds):
+    """One sound with all [sounds], and the times of each in milliseconds."""
+    whole, times, silence = bytearray(), {}, bytes(2 * RATE * PAUSE // 1000)
+    for id, sound in sounds.items():
+        start = len(whole)
+        whole += sound
+        times[id] = [milliseconds(start), milliseconds(len(whole))]
+        whole += silence
+    return bytes(whole), times
+
+
+def milliseconds(size):
+    return size // 2 * 1000 // RATE
 
 
 def unclear_sentences(misheard):
@@ -149,22 +181,96 @@ def loudness(samples):
     return 10 * math.log10(sum(speaking) / len(speaking) / 32768 ** 2)
 
 
-def encode(wav, target):
-    """M4A as the library wants it, always with the same loudness."""
-    ffmpeg = ['ffmpeg', '-loglevel', 'error', '-y', '-i']
-    pcm = subprocess.run([*ffmpeg, wav, '-ac', '1', '-ar', '24000', '-f', 's16le', '-'], check=True, capture_output=True).stdout
-    gain = LOUDNESS - loudness(array.array('h', pcm))
-    subprocess.run([*ffmpeg, wav, '-af', f'volume={gain:.2f}dB,aresample=44100,alimiter=limit=0.7:level=0', '-ac', '1', '-c:a', 'aac', '-b:a', '64k',
-                    '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', target], check=True)
+def ffmpeg(*args, given=None):
+    return subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', *args], input=given, check=True, capture_output=True).stdout
+
+
+PCM = ['-f', 's16le', '-ac', '1', '-ar', str(RATE)]
+
+
+def leveled(wav):
+    """The samples of a WAV file, always with the same loudness."""
+    samples = ffmpeg('-i', 'pipe:', *PCM, '-', given=wav)
+    gain = LOUDNESS - loudness(array.array('h', samples))
+    return ffmpeg(*PCM, '-i', 'pipe:', '-af', f'volume={gain:.2f}dB,alimiter=limit=0.7:level=0', *PCM, '-', given=samples)
+
+
+def encode(samples, target):
+    """M4A as the library wants it."""
+    ffmpeg(*PCM, '-i', 'pipe:', '-c:a', 'aac', '-b:a', BITS, '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact',
+           '-movflags', '+faststart', target, given=samples)
+
+
+def as_published(samples):
+    """How [samples] sound after they were packed, because small words can get lost there."""
+    def pack():
+        file = os.path.join(CACHE, f'packed-{os.getpid()}.m4a')
+        encode(samples, file)
+        return ffmpeg('-i', file, *PCM, '-')
+    os.makedirs(CACHE, exist_ok=True)
+    return remembered(['packed', BITS, hashlib.sha256(samples).hexdigest()], pack)
+
+
+def cut(file, times):
+    """The sound of each Sentence in a finished file."""
+    samples = ffmpeg('-i', file, *PCM, '-')
+    return {id: samples[start * RATE // 1000 * 2:end * RATE // 1000 * 2] for id, (start, end) in times.items()}
 
 
 def listener():
     try:
+        import numpy
         from faster_whisper import WhisperModel
     except ImportError:
         raise SystemExit('The Python package faster-whisper is missing. Use the Python that has it; this repository installs nothing.')
-    model = WhisperModel('small.en', device='cpu', compute_type='int8')
-    return lambda file: ''.join(part.text for part in model.transcribe(file, language='en', beam_size=5)[0])
+    device = os.environ.get('LISTEN_ON', 'cpu')
+    models = {}
+
+    def model(name):
+        if name not in models:
+            try:
+                # only the small one is loaded from the internet if it's missing
+                models[name] = WhisperModel(name, device=device, compute_type='int8' if device == 'cpu' else 'int8_float16', local_files_only=name != 'small.en')
+            except (OSError, ValueError):
+                if name == 'small.en':
+                    raise
+                models[name] = None
+        return models[name]
+
+    def heard_by(name, samples):
+        def listen():
+            if not model(name):
+                return None
+            wave = numpy.frombuffer(ffmpeg(*PCM, '-i', 'pipe:', '-f', 's16le', '-ar', '16000', '-', given=samples), numpy.int16)
+            parts = model(name).transcribe(wave.astype(numpy.float32) / 32768, language='en', beam_size=5)[0]
+            return ''.join(part.text for part in parts).encode()
+        key = hashlib.sha256(samples).hexdigest()
+        text = remembered(['heard', key] if name == 'small.en' else ['heard', name, key], listen)
+        return text.decode() if text is not None else ''
+
+    def hear(samples, text):
+        """What the small model hears. If that isn't [text], a better one is asked too, because the small one doesn't know rare words."""
+        first = heard_by('small.en', samples)
+        if spoken(first) == spoken(text):
+            return first
+        second = heard_by('medium.en', samples)
+        return second if spoken(second) == spoken(text) else first
+    return hear
+
+
+def remembered(key, make):
+    """What [make] gives, or gave in an earlier run for the same [key]."""
+    path = os.path.join(CACHE, hashlib.sha256(json.dumps(key).encode()).hexdigest()[:32])
+    if os.path.exists(path):
+        with open(path, 'rb') as file:
+            return file.read()
+    value = make()
+    if value is not None:
+        os.makedirs(CACHE, exist_ok=True)
+        with open(path + '.new', 'wb') as file:
+            file.write(value)
+        os.replace(path + '.new', path)
+    return value
 
 
 # ---- Commands ----
@@ -179,6 +285,11 @@ def write_json(path, value):
         file.write(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
 
 
+def write_times(path, times):
+    with open(path, 'w', encoding='utf-8', newline='\n') as file:
+        file.write('{\n' + ',\n'.join(f'  "{id}": [{start}, {end}]' for id, (start, end) in times.items()) + '\n}\n')
+
+
 def known_voices():
     return {voice['id']: voice for voice in read_json(os.path.join(LIBRARY, 'voices.json'))['voices']}
 
@@ -188,19 +299,16 @@ def id_of(model, voice):
     return re.sub('[^a-z0-9]+', '-', f'{model}-{voice}'.lower())
 
 
-def maker_of_files(server, voices, work):
-    """Makes the sounds of a voice as M4A files in [work]."""
-    def make_files(id, texts, speed):
-        files = {}
-        for sentence, wav in server.speak(voices[id], texts, speed).items():
-            name = os.path.join(work, f'{id}-{sentence}-{speed}')
-            with open(name + '.wav', 'wb') as file:
-                file.write(wav)
-            encode(name + '.wav', name + '.m4a')
-            files[sentence] = name + '.m4a'
-        print(f'{id}: {len(files)} sounds at speed {speed}', flush=True)
-        return files
-    return make_files
+def maker_of_sounds(server, voices):
+    def make_sounds(id, texts, speed):
+        voice = voices[id]
+        def key(text):
+            return ['sound', voice['model'], voice['voice'], text, speed]
+        missing = [(sentence, text) for sentence, text in texts if remembered(key(text), lambda: None) is None]
+        new = server.speak(voice, missing, speed) if missing else {}
+        print(f'{id}: {len(texts)} sounds at speed {speed}', flush=True)
+        return {sentence: remembered(key(text), lambda: leveled(new[sentence])) for sentence, text in texts}
+    return make_sounds
 
 
 def tell_unclear(misheard, texts):
@@ -237,13 +345,13 @@ def add(model, own, name, gender, accent, license, source):
 
 def make_previews(voices):
     """One for each voice. False if one of them isn't clear."""
-    with tempfile.TemporaryDirectory() as work:
-        clear, misheard = make_clear(PREVIEW, list(voices), 1.0, maker_of_files(Server(), voices, work), listener())
-        tell_unclear(misheard, PREVIEW)
-        os.makedirs(os.path.join(LIBRARY, 'voices'), exist_ok=True)
-        for id, files in clear.items():
-            if files:
-                shutil.copyfile(files['preview'], os.path.join(LIBRARY, 'voices', id + '.m4a'))
+    hear = listener()
+    clear, misheard = make_clear(PREVIEW, list(voices), 1.0, maker_of_sounds(Server(), voices), lambda sound, text: hear(as_published(sound), text))
+    tell_unclear(misheard, PREVIEW)
+    os.makedirs(os.path.join(LIBRARY, 'voices'), exist_ok=True)
+    for id, sounds in clear.items():
+        if sounds:
+            encode(sounds['preview'], os.path.join(LIBRARY, 'voices', id + '.m4a'))
     return not any(misheard.values())
 
 
@@ -255,31 +363,52 @@ def make(folder, chosen, speed):
     if len(others) + len(chosen) > MOST_VOICES:
         raise SystemExit(f'A Scene has at most {MOST_VOICES} voices')
 
-    with tempfile.TemporaryDirectory() as work:
-        clear, misheard = make_clear(sentences, chosen, speed, maker_of_files(Server(), known, work), listener())
-        tell_unclear(misheard, sentences)
-        unclear = unclear_sentences(misheard)
-        if unclear:
-            print(f'\nNothing was written. Several voices have the same problem, so write these Sentences in other words: {", ".join(unclear)}')
-            return 1
-        kept = [voice for voice in chosen if not misheard[voice]]
-        if not kept:
-            print('\nNothing was written, because no voice is clear. Choose other voices')
-            return 1
-        for voice in known:
-            shutil.rmtree(os.path.join(folder, 'voices', voice), ignore_errors=True)
-        for voice in kept:
-            os.makedirs(os.path.join(folder, 'voices', voice))
-            for id, file in clear[voice].items():
-                shutil.copyfile(file, os.path.join(folder, 'voices', voice, id + '.m4a'))
+    def file_of(voice, end):
+        return os.path.join(folder, 'voices', f'{voice}.{end}')
+    hear = listener()
+
+    def problems_in(voice):
+        """Listens to each Sentence where the finished file has it, so wrong times are found too. None if the file isn't complete."""
+        if not os.path.exists(file_of(voice, 'm4a')) or not os.path.exists(file_of(voice, 'json')):
+            return None
+        times = read_json(file_of(voice, 'json'))
+        return misheard_in(cut(file_of(voice, 'm4a'), times), sentences, hear) if list(times) == list(sentences) else None
+
+    # a voice that is right stays as it is, because a changed one would need a new version of the Scene
+    right = [voice for voice in chosen if problems_in(voice) == {}]
+    new = [voice for voice in chosen if voice not in right]
+    clear, misheard = make_clear(sentences, new, speed, maker_of_sounds(Server(), known), lambda sound, text: hear(as_published(sound), text)) if new else ({}, {})
+    tell_unclear(misheard, sentences)
+    unclear = unclear_sentences({**{voice: {} for voice in right}, **misheard})
+    if unclear:
+        print(f'\nNothing was written. Several voices have the same problem, so write these Sentences in other words: {", ".join(unclear)}')
+        print('If the words must stay and what was heard sounds the same, add the two words to SAME_SOUND in this script')
+        return 1
+    os.makedirs(os.path.join(folder, 'voices'), exist_ok=True)
+    for voice in new:
+        if misheard[voice]:
+            continue
+        whole, times = join({id: clear[voice][id] for id in sentences})
+        encode(whole, file_of(voice, 'm4a'))
+        write_times(file_of(voice, 'json'), times)
+        misheard[voice] = problems_in(voice)
+        tell_unclear({voice: misheard[voice]}, sentences)
+    kept = [voice for voice in chosen if voice in right or not misheard[voice]]
+    for voice in known:
+        if voice not in kept:
+            for end in ('m4a', 'json'):
+                if os.path.exists(file_of(voice, end)):
+                    os.remove(file_of(voice, end))
+    if not kept:
+        print('\nNo voice is clear. Choose other voices')
+        return 1
 
     package['voices'] = others + [{**{key: known[v][key] for key in ('id', 'name', 'accent', 'gender')}, 'sound': 'm4a'} for v in kept]
     write_json(path, package)
     print('\nKept:')
     for voice in kept:
-        size = sum(os.path.getsize(os.path.join(folder, 'voices', voice, id + '.m4a')) for id in sentences)
-        print(f'  {voice}: {size / 1e6:.1f} MB')
-    left_out = [voice for voice in chosen if misheard[voice]]
+        print(f'  {voice}: {os.path.getsize(file_of(voice, "m4a")) / 1e6:.2f} MB')
+    left_out = [voice for voice in chosen if voice not in kept]
     if left_out:
         print(f'Left out, because not every Sentence is clear: {", ".join(left_out)}')
     return 0
@@ -288,6 +417,7 @@ def make(folder, chosen, speed):
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--library', default=LIBRARY, help='the folder with voices.json, normally library')
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('list', help='the voices to choose from')
     commands.add_parser('previews', help='makes the previews that are missing')
@@ -298,9 +428,10 @@ def main():
         adder.add_argument('--' + option)
     maker = commands.add_parser('make', help='makes and checks all sounds of a Scene')
     maker.add_argument('folder')
-    maker.add_argument('--voices', required=True, help='ids from "list" with commas. The first is offered first')
+    maker.add_argument('--voices', required=True, help='ids from "list" with commas, or "all". The first is offered first. Clear sounds that are there already stay')
     maker.add_argument('--speed', type=float, default=1.0, help='0.9 is good for beginners')
     given = parser.parse_args()
+    globals()['LIBRARY'] = given.library
     known = known_voices()
     if given.command == 'list':
         for voice in known.values():
@@ -311,7 +442,7 @@ def main():
         return 0 if not missing or make_previews(missing) else 1
     if given.command == 'add':
         return add(given.model, given.voice, given.name, given.gender, given.accent, given.license, given.source)
-    chosen = list(dict.fromkeys(given.voices.split(',')))
+    chosen = list(known) if given.voices == 'all' else list(dict.fromkeys(given.voices.split(',')))
     unknown = [voice for voice in chosen if voice not in known]
     if unknown:
         raise SystemExit(f'Not in voices.json: {", ".join(unknown)}. See "list", or add them with "add"')

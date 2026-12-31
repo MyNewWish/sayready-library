@@ -29,7 +29,7 @@ Done when `npm run check` passes **and** the user has seen every Sentence with i
 
 ## 3. Choose the voices with the user
 
-Show `python tools/voices.py list`. Suggest a set with both accents and both genders, at most 10. Each voice becomes its own download of about 25 KB for each Sentence, and users load only one, so more voices don't cost the user more data.
+Show `python tools/voices.py list`. Suggest a set with both accents and both genders, or all of them; at most 30. Each voice becomes its own download of about 12 KB for each short Sentence, and users load only one, so more voices don't cost the user more data.
 
 A voice that isn't in the list is added first. This writes its model, name, accent, gender, license and source into `library/voices.json`, and makes its preview:
 
@@ -48,10 +48,13 @@ Done when the user has chosen the voices and their order, and all are in the lis
 python tools/voices.py make library/scenes/<id> --voices kokoro-af-heart,kokoro-bf-emma --speed 0.9
 ```
 
-Speed 0.9 for beginners, otherwise 1. It takes two to three seconds for each sound, so 40 Sentences with 9 voices need about 15 minutes. Run it in the background. It makes each sound, writes down what speech recognition hears, and tries unclear ones again at other speeds. A voice that still has an unclear Sentence is **left out automatically**.
+Speed 0.9 for beginners, otherwise 1. `--voices all` takes the whole list. With `LISTEN_ON=cuda` and an NVIDIA card it needs about half a second for each sound, otherwise two to three. Run it in the background.
+
+It makes each Sentence, writes down what speech recognition hears, and tries unclear ones again at other speeds. Then it joins them into one file for each voice, writes the times, and listens to each Sentence again where the file has it. A voice that still has an unclear Sentence is **left out automatically**. A voice that is there and still right stays untouched, so new voices can be added at any time. Finished work is remembered in `build/voices`.
 
 - **"Not clear", but both texts sound the same**, such as another spelling: the voice is fine. Add the spelling to `BRITISH` in `tools/voices.py` with a test, and run it again
-- **"write these Sentences in other words"**: several voices have the same problem, so the words are the cause. Change the Sentences and their meanings, show the user, and run it again
+- **"write these Sentences in other words"**, but the words must stay, as in a speech: read what was heard for each. If it sounds exactly the same as the text, like "two" and "too", add the words to `SAME_SOUND` in the script with a test, and run it again. If a word is really missing or wrong, tell the user
+- **"write these Sentences in other words"** otherwise: several voices have the same problem, so the words are the cause. Change the Sentences and their meanings, show the user, and run it again
 - **Voice server not reachable**: ask the user to start chorus-tts. `CHORUS_TTS` changes its address
 - **faster-whisper missing**: use the Python that has it. Install nothing without asking
 

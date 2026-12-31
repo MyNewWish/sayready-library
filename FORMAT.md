@@ -13,7 +13,8 @@ One Scene in one file. It needs nothing else: no library, no index and no intern
 ```
 package.json
 translations/<language>.json        optional
-voices/<voice id>/<sentence id>.<sound>   optional
+voices/<voice id>.<sound>          optional, all Sentences in one sound
+voices/<voice id>.json             when each Sentence starts and ends in it
 ```
 
 - All files MAY be inside one single folder, because some programs pack them so.
@@ -69,7 +70,7 @@ voices/<voice id>/<sentence id>.<sound>   optional
 | `description` | no | At most 300 characters. More words for the search; not shown |
 | `author` | no | Shown on the page of the Scene |
 | `license` | no | Shown on the page of the Scene |
-| `voices` | no | At most 10. The first is selected when the user starts. A library normally offers packages with one voice each |
+| `voices` | no | At most 30. The first is selected when the user starts. A library normally offers packages with one voice each |
 
 A Sentence keeps its `id` when a mistake in it is corrected. The app decides by the **words** which Recordings still belong to a Sentence, never by this id.
 
@@ -99,13 +100,26 @@ The file name is a language tag, such as `zh-Hans`. Every field is optional.
 
 | Field | Required | Rule |
 |---|---|---|
-| `id` | yes | Same letters as `id` above. The name of its folder. It is the same in every package with this voice, and another one for another kind of the voice, such as `piper-en-gb-cori-high` and `piper-en-gb-cori-medium` |
+| `id` | yes | Same letters as `id` above. The name of its two files. It is the same in every package with this voice, and another one for another kind of the voice, such as `piper-en-gb-cori-high` and `piper-en-gb-cori-medium` |
 | `name` | yes | What the user sees, at most 30 characters |
 | `accent` | no | A language tag, such as `en-US` or `en-GB` |
 | `gender` | no | `female` or `male`. Another value counts as none |
-| `sound` | yes | `m4a`, `mp3` or `wav`, for all its files. Official packages only use `m4a`: AAC, mono, about 64 kbit/s |
+| `sound` | yes | `m4a`, `mp3` or `wav`. Official packages only use `m4a`: AAC, mono, about 32 kbit/s |
 
-A voice MUST have one sound for every Sentence. Reading a package only checks that the file is there, not whether it can be played. Times of words aren't written anywhere: the app finds them itself.
+A voice has one sound with all Sentences, and `voices/<voice id>.json` with the times of each:
+
+```json
+{
+  "s1": [0, 2425],
+  "s2": [2925, 5325]
+}
+```
+
+- The two numbers are the start and the end in whole milliseconds from the beginning of the sound. The end is after the start.
+- Every Sentence of the package MUST have its times. Ids that the package doesn't have are ignored.
+- There SHOULD be a silence of about half a second between two Sentences, because not every phone starts and stops exactly.
+- Reading a package checks both files and all times, but not whether the sound can be played or is long enough. If it isn't, the app says so when it plays it.
+- Times of words aren't written anywhere: the app finds them itself.
 
 ### The same Scene with another voice
 
@@ -166,7 +180,7 @@ An `index.json` that points to packages. It is made by a tool. An app loads it, 
 | `packages[].url` | yes | The Scene. In the official library without a voice, for users who practice with a Phone voice. Normally a path relative to the folder of the index, such as `at-the-hair-salon-3.sayready` or `travel/at-the-hotel-1.sayready`. A full address is allowed too |
 | `packages[].size` | yes | Bytes of the file |
 | `packages[].sha256` | official: yes | Of the whole file, in lower-case hex. Optional in other libraries |
-| `packages[].voices` | no | At most 10, only those that this Scene has. For each: its `id` from `voices`, and `url`, `size` and `sha256` of a package with the whole Scene and this one voice. So a user loads only one file |
+| `packages[].voices` | no | At most 30, only those that this Scene has. For each: its `id` from `voices`, and `url`, `size` and `sha256` of a package with the whole Scene and this one voice. So a user loads only one file |
 | `packages[].firstSentences` | no | At most 3, a taste before the download |
 | All others | no | The same as in the package. `parts` has only titles, `sentences` is their number |
 
@@ -219,9 +233,9 @@ An app or tool gives one of these answers. The app has its own words for the use
 | `too-large` | A limit is passed |
 | `wrong-json` | A described file isn't JSON in UTF-8 |
 | `wrong-field` | A described field is missing or breaks its rule |
-| `missing-file` | A voice has no sound for a Sentence |
+| `missing-file` | A voice has no sound, or no times |
 
-The order is: the zip with its names, sizes and checksums; `type`; `format`; the fields of `package.json`; translations; sounds.
+The order is: the zip with its names, sizes and checksums; `type`; `format`; the fields of `package.json`; translations; voices.
 
 ## New versions of the format
 
@@ -243,6 +257,7 @@ The check in the library's repository refuses a package that breaks one of these
 - A voice's `id` is made from its model and the model's own name for it. `name` and `accent` together are different for every voice, because users don't see the model.
 - Title, purpose, description, titles of parts and Sentences are in Latin letters.
 - `id` is the name of the package's folder, and every file in the folder is one that this document describes.
+- The sound of a voice is long enough for all its times.
 - Every key in a translation belongs to a part or Sentence of the package.
 - Next to `index.json`, each release has `removed.json` with the ids that are never used again. Only tools need it.
 - Voices only from people who agreed in writing, or from a computer voice whose license allows sharing.

@@ -3,6 +3,7 @@
 The Scenes that [MyNewWish](https://github.com/MyNewWish) publishes for the app SayReady. A Scene is several short texts that tell one story, to practice speaking English.
 
 - [`library/`](library) has the Scenes, one folder for each
+- [`builtin/`](builtin) has the Scenes that are built into the app. It works like `library/`, but is never published. `npm run build:app` packs it into `build-app/`
 - [`FORMAT.md`](FORMAT.md) describes the files, also for your own library
 - [`examples/`](examples/README.md) has right and wrong files with the expected answer, for everybody who writes a program that reads them
 - [`tools/`](tools) has the check and the publishing
@@ -45,7 +46,7 @@ All voices are in [`library/voices.json`](library/voices.json), with their model
 
 Computer voices are added, made and checked by [`voices.py`](tools/voices.py). A published Scene has one package for each of its voices and one without, so users load only the voice that they choose.
 
-Sounds from people go into `voices/<voice id>/<sentence id>.m4a`: AAC, mono, about 64 kbit/s. Only from people who agreed in writing, or from a computer voice whose license allows sharing. The check can't see that, so say in your pull request which one it is, and add it to `voices.json`.
+Sounds from people go into `voices/<voice id>.m4a`, all Sentences in one file: AAC, mono, about 32 kbit/s. `voices/<voice id>.json` says when each Sentence starts and ends, see `FORMAT.md`. Only from people who agreed in writing, or from a computer voice whose license allows sharing. The check can't see that, so say in your pull request which one it is, and add it to `voices.json`.
 
 ## Your own library
 

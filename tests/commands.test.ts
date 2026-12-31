@@ -51,11 +51,15 @@ function addVoices(...voices: ReturnType<typeof voice>[]) {
   write('voices.json', { voices })
   for (const { id } of voices) write(`voices/${id}.m4a`, noise)
 }
+const times = { s1: [0, 100], s2: [110, 200], s3: [210, 300], s4: [310, 400] }
 /** Gives the Scene in-the-taxi these voices. */
 function speakTaxi(voices: ReturnType<typeof voice>[], more = {}, sound = noise) {
   rmSync(join(library, 'scenes/in-the-taxi/voices'), { recursive: true, force: true })
   addScene('in-the-taxi', { voices: voices.map(({ id, name, accent, gender }) => ({ id, name, accent, gender, sound: 'm4a' })), ...more })
-  for (const { id } of voices) for (const sentence of ['s1', 's2', 's3', 's4']) write(`scenes/in-the-taxi/voices/${id}/${sentence}.m4a`, sound)
+  for (const { id } of voices) {
+    write(`scenes/in-the-taxi/voices/${id}.m4a`, sound)
+    write(`scenes/in-the-taxi/voices/${id}.json`, times)
+  }
 }
 const [heart, emma] = [voice('heart', 'Heart'), voice('emma', 'Emma', { accent: 'en-GB' })]
 function run(...args: string[]) {
@@ -79,6 +83,12 @@ test('a right library passes the check', () => {
 })
 
 test('the library in this repository passes the check', () => assertOk(run('check')))
+
+test('the Scenes that are built into the app pass the check, and none of them has the id of a Scene in the library', () => {
+  assertOk(run('check', 'builtin'))
+  const scenes = (folder: string) => readdirSync(join(root, folder, 'scenes'))
+  assert.deepEqual(scenes('builtin').filter(id => scenes('library').includes(id)), [])
+})
 
 test('all mistakes are named at once, each with its file and field', () => {
   addScene('at-the-station', { title: 'T'.repeat(41), level: 'easy', purpose: undefined })
@@ -118,20 +128,18 @@ test('a file with a wrong name is found, and a meaning for a Sentence that is no
   assertRefused(check(), 'scenes/in-the-taxi/translation/zh-Hans.json: ', 'zh-Hans.json: sentences.s9:', 'zh-Hans.json: parts.pay:')
 })
 
-test('Recorded voices of the official library are M4A with AAC, mono and about 64 kbit/s', () => {
+test('Recorded voices of the official library are M4A with AAC, mono and about 32 kbit/s', () => {
   const sounds = { 'examples/sounds/noise.m4a': null, 'examples/sounds/noise.mp3': 'not M4A', 'tests/sounds/stereo.m4a': 'mono', 'tests/sounds/large.m4a': 'kbit/s' }
   addVoices(emma)
   speakTaxi([emma])
   for (const [sound, message] of Object.entries(sounds)) {
-    for (const id of ['s1', 's2', 's3', 's4']) write(`scenes/in-the-taxi/voices/model-emma/${id}.m4a`, readFileSync(join(root, sound)))
-    if (message) assertRefused(check(), new RegExp(`scenes/in-the-taxi/voices/model-emma/s1\\.m4a: .*${message}`))
+    write('scenes/in-the-taxi/voices/model-emma.m4a', readFileSync(join(root, sound)))
+    if (message) assertRefused(check(), new RegExp(`scenes/in-the-taxi/voices/model-emma\\.m4a: .*${message}`))
     else assertOk(check())
   }
   addScene('in-the-taxi', { voices: [{ id: 'model-emma', name: 'Emma', accent: 'en-GB', gender: 'female', sound: 'wav' }] })
-  for (const id of ['s1', 's2', 's3', 's4']) {
-    rmSync(join(library, `scenes/in-the-taxi/voices/model-emma/${id}.m4a`))
-    write(`scenes/in-the-taxi/voices/model-emma/${id}.wav`, readFileSync(join(root, 'examples/sounds/noise.wav')))
-  }
+  rmSync(join(library, 'scenes/in-the-taxi/voices/model-emma.m4a'))
+  write('scenes/in-the-taxi/voices/model-emma.wav', readFileSync(join(root, 'examples/sounds/noise.wav')))
   assertRefused(check(), 'voices[0].sound: ')
 })
 
@@ -199,7 +207,7 @@ test('each voice of a Scene gets a package of its own, and one has no voice', ()
     'index.json', 'removed.json', 'voice-model-emma.m4a', 'voice-model-heart.m4a'])
   const voicesIn = (name: string) => { const read = readPackage(files[name]!); assert.ok(read.answer === 'ok'); return [read.package.voices.map(v => v.name), read.files.size] }
   assert.deepEqual(voicesIn('in-the-taxi-1.sayready'), [[], 1])
-  assert.deepEqual(voicesIn('in-the-taxi-1-model-emma.sayready'), [['Emma'], 5])
+  assert.deepEqual(voicesIn('in-the-taxi-1-model-emma.sayready'), [['Emma'], 3])
   const index = JSON.parse(files['index.json']!.toString())
   const about = (name: string) => ({ url: name, size: files[name]!.length, sha256: createHash('sha256').update(files[name]!).digest('hex') })
   // the model and license are not for users
@@ -230,7 +238,10 @@ test('a changed or removed voice needs a higher version', () => {
   speakTaxi([heart])
   assertRefused(check(), 'scenes/in-the-taxi/package.json: version: voice "model-emma" changed', 'version 2')
   speakTaxi([heart, emma])
-  write('scenes/in-the-taxi/voices/model-heart/s2.m4a', Buffer.concat([noise, Buffer.from([0, 0, 0, 8, 0x66, 0x72, 0x65, 0x65])]))
+  write('scenes/in-the-taxi/voices/model-heart.m4a', Buffer.concat([noise, Buffer.from([0, 0, 0, 8, 0x66, 0x72, 0x65, 0x65])]))
+  assertRefused(check(), 'voice "model-heart" changed')
+  speakTaxi([heart, emma])
+  write('scenes/in-the-taxi/voices/model-heart.json', { ...times, s4: [320, 400] })
   assertRefused(check(), 'voice "model-heart" changed')
   speakTaxi([heart], { version: 2 })
   assertOk(check())
@@ -239,6 +250,7 @@ test('a changed or removed voice needs a higher version', () => {
 const voiceRules: [string, () => void, string][] = [
   ['a voice that is not in voices.json', () => { addVoices(heart); speakTaxi([emma]) }, 'in-the-taxi/package.json: voices[0].id: "model-emma" is not in voices.json'],
   ['another name than in voices.json', () => { addVoices(heart); speakTaxi([{ ...heart, name: 'Hart' }]) }, 'in-the-taxi/package.json: voices[0].name: it must be "Heart"'],
+  ['a Sentence that ends after the sound', () => { addVoices(heart); speakTaxi([heart]); write('scenes/in-the-taxi/voices/model-heart.json', { ...times, s4: [310, 9000] }) }, 'in-the-taxi/voices/model-heart.json: s4: it ends after 9000 ms'],
   ['a voice without preview', () => write('voices.json', { voices: [heart] }), 'voices/model-heart.m4a: the preview of this voice is missing'],
   ['a preview without voice', () => write('voices/old.m4a', noise), 'voices/old.m4a: no voice'],
   ['an id that does not say the model and kind', () => addVoices(voice('en_GB-cori-high', 'Cori', { id: 'cori' })), 'voices.json: voices[0].id: it must be made from model and voice: "model-en-gb-cori-high"'],

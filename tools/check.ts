@@ -5,7 +5,7 @@ import { Refused, type Problem } from './problems.ts'
 import { readCategory, type Category, type LibraryFile } from './read-library.ts'
 import { readPackageFiles, type ScenePackage, type Voice } from './read-package.ts'
 import { sha256, type LastRelease } from './release.ts'
-import { problemOfSound } from './sound.ts'
+import { problemOfSound, readSound } from './sound.ts'
 import { writeZip } from './zip.ts'
 
 export type CheckedPackage = {
@@ -157,7 +157,7 @@ function onlyVoice(files: Map<string, Buffer>, voice: Voice | null): Map<string,
   const { voices, ...rest } = parseJson(files.get('package.json')!) as { voices?: { id: string }[] }
   const scene = voice ? { ...rest, voices: voices!.filter(other => other.id === voice.id) } : rest
   return new Map([...files]
-    .filter(([name]) => !name.startsWith('voices/') || (voice && name.startsWith(`voices/${voice.id}/`)))
+    .filter(([name]) => !name.startsWith('voices/') || (voice && name.startsWith(`voices/${voice.id}.`)))
     .map(([name, data]) => [name, name === 'package.json' ? Buffer.from(JSON.stringify(scene)) : data]))
 }
 
@@ -205,12 +205,12 @@ function officialProblems(folder: string, files: Map<string, Buffer>, scene: Sce
   }
   scene.voices.forEach((voice, i) => {
     if (voice.sound && voice.sound !== 'm4a') return wrong(`voices[${i}].sound`, 'the official library only uses m4a')
-    for (const id of sentenceIds) {
-      const file = `voices/${voice.id}/${id}.m4a`
-      const sound = files.get(file)
-      const message = sound && problemOfSound(sound)
-      if (message) problems.push({ file, message })
-    }
+    const file = `voices/${voice.id}.m4a`
+    const sound = files.get(file)
+    if (!sound) return
+    const length = readSound(sound)
+    if (typeof length === 'string') return void problems.push({ file, message: length })
+    for (const [id, [, end]] of Object.entries(voice.times)) if (end > length) wrong(id, `it ends after ${end} ms, but the sound is only ${Math.floor(length)} ms long`, `voices/${voice.id}.json`)
   })
   return problems
 }
