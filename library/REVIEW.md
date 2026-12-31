@@ -4,6 +4,7 @@ Claude suggested the levels and wrote the Chinese titles of the parts and the me
 
 | Scene | Level | Why | Level checked | Chinese checked |
 |---|---|---|---|---|
+| `everyday-basics` | beginner | Very short Sentences with the most common words | no | no |
 | `at-the-hair-salon` | beginner | Short everyday Sentences and simple requests | no | no |
 | `interview-for-a-new-job` | intermediate | Everyday words, but telling a story in the past and negotiating politely | no | no |
 | `talk-to-your-professor` | intermediate | Polite indirect questions and words from university | no | no |
