@@ -1,0 +1,255 @@
+{
+  "type": "sayready-package",
+  "format": 1,
+  "id": "everyday-basics",
+  "version": 1,
+  "level": "beginner",
+  "category": "daily-life",
+  "title": "Everyday basics",
+  "purpose": "Say simple things about clothes, food, your home and getting around",
+  "description": "Beginner, first words, clothing, shopping, size, food, eating, drinks, breakfast, housing, house, rent, rooms, transportation, transport, bus, train, taxi, directions",
+  "author": "MyNewWish",
+  "license": "CC BY-SA 4.0",
+  "parts": [
+    {
+      "id": "clothes",
+      "title": "Clothes",
+      "sentences": [
+        {
+          "id": "s1",
+          "text": "I need a new coat for the winter."
+        },
+        {
+          "id": "s2",
+          "text": "This shirt is too small for me."
+        },
+        {
+          "id": "s3",
+          "text": "Do you have it in a bigger size?"
+        },
+        {
+          "id": "s4",
+          "text": "Can I try on these shoes, please?"
+        },
+        {
+          "id": "s5",
+          "text": "I like the blue dress best."
+        },
+        {
+          "id": "s6",
+          "text": "How much is this hat?"
+        },
+        {
+          "id": "s7",
+          "text": "It's cold today, so wear a warm sweater."
+        },
+        {
+          "id": "s8",
+          "text": "My clean socks are in the drawer."
+        },
+        {
+          "id": "s9",
+          "text": "I wash my clothes every Sunday."
+        },
+        {
+          "id": "s10",
+          "text": "You look great in that jacket!"
+        }
+      ]
+    },
+    {
+      "id": "food",
+      "title": "Food",
+      "sentences": [
+        {
+          "id": "s11",
+          "text": "I eat bread and eggs for breakfast."
+        },
+        {
+          "id": "s12",
+          "text": "Would you like tea or coffee?"
+        },
+        {
+          "id": "s13",
+          "text": "I'm hungry, so let's have lunch."
+        },
+        {
+          "id": "s14",
+          "text": "We need milk, rice and some fruit."
+        },
+        {
+          "id": "s15",
+          "text": "Can I have a glass of water, please?"
+        },
+        {
+          "id": "s16",
+          "text": "I don't eat meat, but I like fish."
+        },
+        {
+          "id": "s17",
+          "text": "This soup is very hot."
+        },
+        {
+          "id": "s18",
+          "text": "What do you want for dinner?"
+        },
+        {
+          "id": "s19",
+          "text": "I often cook at home with my family."
+        },
+        {
+          "id": "s20",
+          "text": "The food here is really good."
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "title": "Home",
+      "sentences": [
+        {
+          "id": "s21",
+          "text": "I live in a small house near the park."
+        },
+        {
+          "id": "s22",
+          "text": "My home has two bedrooms and one bathroom."
+        },
+        {
+          "id": "s23",
+          "text": "The kitchen is next to the living room."
+        },
+        {
+          "id": "s24",
+          "text": "We are looking for a place to rent."
+        },
+        {
+          "id": "s25",
+          "text": "How much is the rent each month?"
+        },
+        {
+          "id": "s26",
+          "text": "Please close the window, because it's cold."
+        },
+        {
+          "id": "s27",
+          "text": "The light in my room doesn't work."
+        },
+        {
+          "id": "s28",
+          "text": "I can't find my keys."
+        },
+        {
+          "id": "s29",
+          "text": "Our neighbors are very friendly."
+        },
+        {
+          "id": "s30",
+          "text": "Come in and take a seat."
+        }
+      ]
+    },
+    {
+      "id": "getting-around",
+      "title": "Getting around",
+      "sentences": [
+        {
+          "id": "s31",
+          "text": "I go to work by bus."
+        },
+        {
+          "id": "s32",
+          "text": "Where is the train station?"
+        },
+        {
+          "id": "s33",
+          "text": "One ticket to the city center, please."
+        },
+        {
+          "id": "s34",
+          "text": "What time does the next train leave?"
+        },
+        {
+          "id": "s35",
+          "text": "Does this bus go to the airport?"
+        },
+        {
+          "id": "s36",
+          "text": "Turn left at the next street."
+        },
+        {
+          "id": "s37",
+          "text": "It takes ten minutes to walk there."
+        },
+        {
+          "id": "s38",
+          "text": "The traffic is very bad this morning."
+        },
+        {
+          "id": "s39",
+          "text": "Let's take a taxi, because we're late."
+        },
+        {
+          "id": "s40",
+          "text": "I ride my bike when the weather is nice."
+        }
+      ]
+    }
+  ],
+  "voices": [
+    {
+      "id": "heart",
+      "name": "Heart",
+      "accent": "en-US",
+      "sound": "m4a"
+    },
+    {
+      "id": "emma",
+      "name": "Emma",
+      "accent": "en-GB",
+      "sound": "m4a"
+    },
+    {
+      "id": "george",
+      "name": "George",
+      "accent": "en-GB",
+      "sound": "m4a"
+    },
+    {
+      "id": "bella",
+      "name": "Bella",
+      "accent": "en-US",
+      "sound": "m4a"
+    },
+    {
+      "id": "liam",
+      "name": "Liam",
+      "accent": "en-US",
+      "sound": "m4a"
+    },
+    {
+      "id": "isabella",
+      "name": "Isabella",
+      "accent": "en-GB",
+      "sound": "m4a"
+    },
+    {
+      "id": "daniel",
+      "name": "Daniel",
+      "accent": "en-GB",
+      "sound": "m4a"
+    },
+    {
+      "id": "sarah",
+      "name": "Sarah",
+      "accent": "en-US",
+      "sound": "m4a"
+    },
+    {
+      "id": "lily",
+      "name": "Lily",
+      "accent": "en-GB",
+      "sound": "m4a"
+    }
+  ]
+}
