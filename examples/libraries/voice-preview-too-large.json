@@ -1,0 +1,50 @@
+{
+  "type": "sayready-library",
+  "format": 1,
+  "name": "My class",
+  "packages": [
+    {
+      "id": "a",
+      "version": 1,
+      "format": 1,
+      "url": "a-1.sayready",
+      "size": 700,
+      "title": "a",
+      "voices": [
+        {
+          "id": "model-emma",
+          "url": "a-1-model-emma.sayready",
+          "size": 900000,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "id": "model-tom",
+          "url": "a-1-model-tom.sayready",
+          "size": 900000,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    }
+  ],
+  "voices": [
+    {
+      "id": "model-emma",
+      "name": "Emma",
+      "accent": "en-US",
+      "gender": "female",
+      "preview": {
+        "url": "voice-model-emma.m4a",
+        "size": 25000,
+        "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      }
+    },
+    {
+      "id": "model-tom",
+      "name": "Tom",
+      "preview": {
+        "url": "tom.m4a",
+        "size": 1000001
+      }
+    }
+  ]
+}

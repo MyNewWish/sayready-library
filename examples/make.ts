@@ -107,7 +107,7 @@ const everything = (): Json => ({
     { id: 's4', text: 'Then I would like one piece to take away.' },
   ] }],
   voices: [
-    { id: 'emma', name: 'Emma', accent: 'en-US', sound: 'm4a' },
+    { id: 'emma', name: 'Emma', accent: 'en-US', gender: 'female', sound: 'm4a' },
     { id: 'tom', name: 'Tom', accent: 'en-GB', sound: 'wav' },
   ],
 })
@@ -155,6 +155,7 @@ const packages: Case[] = [
   good('good-wav', 'A voice in WAV', () => zip([entry(withVoice('wav')), ...sounds('wav')]), { voices: ['emma'] }),
   good('good-bom', 'package.json begins with a BOM', () => zip([{ name: 'package.json', data: '\uFEFF' + json(smallest()) }])),
   good('good-unknown-level', 'An unknown level counts as no level', () => changed(p => { p.level = 'expert' })),
+  good('good-unknown-gender', 'An unknown gender of a voice counts as none', () => { const p = withVoice('m4a'); p.voices[0].gender = 'robot'; return zip([entry(p), ...sounds('m4a')]) }, { voices: ['emma'] }),
   good('good-longest', 'Everything as long as allowed: titles of 40 characters, 300 words in a part, 10 parts, an id of 60 characters', () => changed(p => {
     p.id = 'a'.repeat(60); p.title = 'T'.repeat(40); p.purpose = 'p'.repeat(100); p.description = 'd'.repeat(300)
     p.parts = Array.from({ length: 10 }, (_, i) => ({ id: `part-${i}`, title: 'P'.repeat(40), sentences: [{ id: `s-${i}`, text: `Hello ${i}.` }] }))
@@ -245,12 +246,16 @@ const packages: Case[] = [
 
 const address = 'https://example.com/library/index.json'
 const listed = (id: string, more: Json = {}): Json => ({ id, version: 1, format: 1, url: `${id}-1.sayready`, size: 700, title: id, ...more })
+const sum = (letter: string) => letter.repeat(64)
+const emma = (more: Json = {}): Json => ({ id: 'model-emma', name: 'Emma', accent: 'en-US', gender: 'female', preview: { url: 'voice-model-emma.m4a', size: 25000, sha256: sum('e') }, ...more })
+const tom = (more: Json = {}): Json => ({ id: 'model-tom', name: 'Tom', ...more })
+const inVoice = (id: string, more: Json = {}): Json => ({ id, url: `a-1-${id}.sayready`, size: 900000, sha256: sum('a'), ...more })
 const library = (entries: Json[], more: Json = {}): Json => ({ type: 'sayready-library', format: 1, name: 'My class', packages: entries, ...more })
-type Shown = { id: string, url: string, needsUpdate?: true }
+type Shown = { id: string, url: string, voices?: Json[], needsUpdate?: true }
 const shown = (id: string, url = `https://example.com/library/${id}-1.sayready`): Shown => ({ id, url })
 type LibraryCase = { name: string, about: string, make: () => string, address?: string, official?: true, answer: Json }
 const goodLibrary = (name: string, about: string, value: Json, difference: Json, more: Partial<LibraryCase> = {}): LibraryCase =>
-  ({ name, about, make: () => json(value), answer: { answer: 'ok', library: { name: 'My class', categories: [], packages: [shown('a')], leftOut: [], ...difference } }, ...more })
+  ({ name, about, make: () => json(value), answer: { answer: 'ok', library: { name: 'My class', categories: [], voices: [], packages: [shown('a')], leftOut: [], ...difference } }, ...more })
 /** The second entry is wrong, and the others are shown. */
 const broken = (name: string, about: string, wrong: Json, where: string, more: Partial<LibraryCase> = {}) =>
   goodLibrary(name, about, library([listed('a', { sha256: 'a'.repeat(64) }), { ...listed('b', { sha256: 'b'.repeat(64) }), ...wrong }, listed('c', { sha256: 'c'.repeat(64) })]),
@@ -264,8 +269,31 @@ const libraries: LibraryCase[] = [
   goodLibrary('good-everything', 'Every field', library([listed('a', {
     sha256: 'a'.repeat(64), level: 'beginner', category: 'daily-life', purpose: 'Buy bread', description: 'Bakery, bread', author: 'Emma', license: 'CC BY-SA 4.0',
     parts: ['Buy bread'], sentences: 2, firstSentences: ['Good morning, is this bread still warm?', "I'll take two rolls, please."],
-    voices: [{ name: 'Emma', accent: 'en-US' }], translations: { 'zh-Hans': { title: '在面包店', purpose: '买面包', description: '面包店 面包' } },
-  })], { categories: [{ id: 'daily-life', name: 'Daily life', translations: { 'zh-Hans': '日常生活' } }] }), { categories: ['daily-life'] }),
+    voices: [inVoice('model-emma')], translations: { 'zh-Hans': { title: '在面包店', purpose: '买面包', description: '面包店 面包' } },
+  })], { categories: [{ id: 'daily-life', name: 'Daily life', translations: { 'zh-Hans': '日常生活' } }], voices: [emma()] }), {
+    categories: ['daily-life'], voices: [{ id: 'model-emma', preview: 'https://example.com/library/voice-model-emma.m4a' }],
+    packages: [{ ...shown('a'), voices: [{ id: 'model-emma', url: 'https://example.com/library/a-1-model-emma.sayready' }] }],
+  }),
+  goodLibrary('good-voices-of-each-scene', 'Two voices in the library, and each Scene lists only those it has', library(
+    [listed('a', { voices: [inVoice('model-tom'), inVoice('model-emma', { url: 'https://example.com/files/emma.sayready' })] }), listed('b', { voices: [inVoice('model-emma')] }), listed('c')], { voices: [emma(), tom()] }), {
+    voices: [{ id: 'model-emma', preview: 'https://example.com/library/voice-model-emma.m4a' }, { id: 'model-tom' }],
+    packages: [
+      { ...shown('a'), voices: [{ id: 'model-tom', url: 'https://example.com/library/a-1-model-tom.sayready' }, { id: 'model-emma', url: 'https://example.com/files/emma.sayready' }] },
+      { ...shown('b'), voices: [{ id: 'model-emma', url: 'https://example.com/library/a-1-model-emma.sayready' }] }, shown('c'),
+    ],
+  }),
+  ...([
+    ['id', "The id of a voice isn't an id", { id: 'Tom' }],
+    ['no-name', 'A voice without name', { name: undefined }], ['name-too-long', 'The name of a voice has 31 characters', { name: 'T'.repeat(31) }],
+    ['accent', "The accent isn't a language tag", { accent: 'British English' }], ['preview-host', 'A preview on another host', { preview: { url: 'https://evil.example/tom.m4a', size: 25000 } }],
+    ['preview-no-size', 'A preview without size', { preview: { url: 'tom.m4a' } }], ['preview-too-large', 'A preview of more than 1 MB', { preview: { url: 'tom.m4a', size: 1_000_001 } }],
+  ] as [string, string, Json][]).map(([name, about, wrong]) => goodLibrary(`voice-${name}`, `${about}. The voice is left out, also in the Scenes`,
+    library([listed('a', { voices: [inVoice('model-emma'), inVoice('model-tom')] })], { voices: [emma(), tom(wrong)] }), {
+      voices: [{ id: 'model-emma', preview: 'https://example.com/library/voice-model-emma.m4a' }],
+      packages: [{ ...shown('a'), voices: [{ id: 'model-emma', url: 'https://example.com/library/a-1-model-emma.sayready' }] }],
+    })),
+  goodLibrary('voice-id-twice', 'Two voices with the same id. The first one counts', library([listed('a')], { voices: [emma(), tom({ id: 'model-emma' })] }),
+    { voices: [{ id: 'model-emma', preview: 'https://example.com/library/voice-model-emma.m4a' }] }),
   goodLibrary('good-unknown-fields', 'Fields that nobody knows yet are ignored', library([listed('a', { stars: 5 })], { color: 'red' }), {}),
   goodLibrary('good-relative-folders', 'Relative addresses, also in folders', library([listed('a'), listed('b', { url: 'travel/europe/b-1.sayready' })]),
     { packages: [shown('a'), shown('b', 'https://example.com/library/travel/europe/b-1.sayready')] }),
@@ -296,8 +324,14 @@ const libraries: LibraryCase[] = [
   broken('entry-too-many-parts', '11 parts', { parts: Array.from({ length: 11 }, (_, i) => `Part ${i}`) }, 'parts'),
   broken('entry-part-two-lines', 'The title of a part has two lines', { parts: ['Buy\nbread'] }, 'parts[0]'),
   broken('entry-sentences', 'The number of Sentences is a text', { sentences: '18' }, 'sentences'),
-  broken('entry-too-many-voices', '11 voices', { voices: Array.from({ length: 11 }, () => ({ name: 'Emma' })) }, 'voices'),
-  broken('entry-voice-name', 'A voice without name', { voices: [{ accent: 'en-US' }] }, 'voices[0].name'),
+  broken('entry-too-many-voices', '11 voices', { voices: Array.from({ length: 11 }, (_, i) => inVoice(`v${i}`)) }, 'voices'),
+  broken('entry-voice-no-id', 'A voice without id', { voices: [inVoice('x', { id: undefined })] }, 'voices[0].id'),
+  broken('entry-voice-twice', 'The same voice twice', { voices: [inVoice('x'), inVoice('x')] }, 'voices[1].id'),
+  broken('entry-voice-no-url', 'A voice without address', { voices: [inVoice('x', { url: undefined })] }, 'voices[0].url'),
+  broken('entry-voice-url', 'A voice with .. in its path', { voices: [inVoice('x', { url: '../x.sayready' })] }, 'voices[0].url'),
+  broken('entry-voice-no-size', 'A voice without size', { voices: [inVoice('x', { size: undefined })] }, 'voices[0].size'),
+  broken('entry-voice-checksum', 'The checksum of a voice is too short', { voices: [inVoice('x', { sha256: 'abc' })] }, 'voices[0].sha256'),
+  broken('official-voice-no-checksum', 'In the official library, a voice needs a checksum too', { voices: [inVoice('x', { sha256: undefined })] }, 'voices[0].sha256', { official: true }),
   broken('entry-translation', 'A translated title is a number', { translations: { 'zh-Hans': { title: 1 } } }, 'translations.zh-Hans.title'),
   broken('entry-no-url', 'An entry without address', { url: undefined }, 'url'),
   broken('entry-url-parent', 'A path with ..', { url: '../b-1.sayready' }, 'url'),

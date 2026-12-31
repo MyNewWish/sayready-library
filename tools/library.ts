@@ -34,10 +34,11 @@ async function main(): Promise<number> {
     const { files } = buildRelease(library, last?.release ?? null)
     writeBuild(values.to, files)
     for (const { scene } of library.packages) {
-      const size = files.get(`${scene.id}-${scene.version}.sayready`)!.length
-      console.log(`${scene.id.padEnd(32)} version ${scene.version}  ${readable(size).padStart(8)}  ${scene.voices.map(voice => voice.name).join(', ') || 'no voices'}`)
+      const sizeOf = (end = '') => readable(files.get(`${scene.id}-${scene.version}${end}.sayready`)!.length).padStart(8)
+      console.log(`${scene.id.padEnd(40)} version ${scene.version}  ${sizeOf()}`)
+      for (const voice of scene.voices) console.log(`  with ${`${voice.name}, ${voice.accent}, ${voice.gender} (${voice.id})`.padEnd(44)}  ${sizeOf(`-${voice.id}`)}`)
     }
-    console.log(`\n${library.packages.length} Scenes, ${readable([...files.values()].reduce((sum, file) => sum + file.length, 0))} together, in ${values.to}`)
+    console.log(`\n${library.packages.length} Scenes, ${library.voices.length} voices, ${files.size} files, ${readable([...files.values()].reduce((sum, file) => sum + file.length, 0))} together, in ${values.to}`)
     return 0
   }
   if (command === 'publish' && values.to) {

@@ -1,0 +1,144 @@
+{
+  "voices": [
+    {
+      "id": "kokoro-af-heart",
+      "name": "Heart",
+      "accent": "en-US",
+      "gender": "female",
+      "model": "kokoro",
+      "voice": "af_heart",
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M"
+    },
+    {
+      "id": "kokoro-bf-emma",
+      "name": "Emma",
+      "accent": "en-GB",
+      "gender": "female",
+      "model": "kokoro",
+      "voice": "bf_emma",
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M"
+    },
+    {
+      "id": "kokoro-bm-george",
+      "name": "George",
+      "accent": "en-GB",
+      "gender": "male",
+      "model": "kokoro",
+      "voice": "bm_george",
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M"
+    },
+    {
+      "id": "kokoro-af-bella",
+      "name": "Bella",
+      "accent": "en-US",
+      "gender": "female",
+      "model": "kokoro",
+      "voice": "af_bella",
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M"
+    },
+    {
+      "id": "kokoro-am-liam",
+      "name": "Liam",
+      "accent": "en-US",
+      "gender": "male",
+      "model": "kokoro",
+      "voice": "am_liam",
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M"
+    },
+    {
+      "id": "kokoro-bf-isabella",
+      "name": "Isabella",
+      "accent": "en-GB",
+      "gender": "female",
+      "model": "kokoro",
+      "voice": "bf_isabella",
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M"
+    },
+    {
+      "id": "kokoro-bm-daniel",
+      "name": "Daniel",
+      "accent": "en-GB",
+      "gender": "male",
+      "model": "kokoro",
+      "voice": "bm_daniel",
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M"
+    },
+    {
+      "id": "kokoro-af-sarah",
+      "name": "Sarah",
+      "accent": "en-US",
+      "gender": "female",
+      "model": "kokoro",
+      "voice": "af_sarah",
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M"
+    },
+    {
+      "id": "kokoro-bf-lily",
+      "name": "Lily",
+      "accent": "en-GB",
+      "gender": "female",
+      "model": "kokoro",
+      "voice": "bf_lily",
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M"
+    },
+    {
+      "id": "kokoro-af-sky",
+      "name": "Sky",
+      "accent": "en-US",
+      "gender": "female",
+      "model": "kokoro",
+      "voice": "af_sky",
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M"
+    },
+    {
+      "id": "kokoro-af-river",
+      "name": "River",
+      "accent": "en-US",
+      "gender": "female",
+      "model": "kokoro",
+      "voice": "af_river",
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M"
+    },
+    {
+      "id": "kokoro-af-jessica",
+      "name": "Jessica",
+      "accent": "en-US",
+      "gender": "female",
+      "model": "kokoro",
+      "voice": "af_jessica",
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M"
+    },
+    {
+      "id": "kokoro-af-alloy",
+      "name": "Alloy",
+      "accent": "en-US",
+      "gender": "female",
+      "model": "kokoro",
+      "voice": "af_alloy",
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M"
+    },
+    {
+      "id": "kokoro-af-aoede",
+      "name": "Aoede",
+      "accent": "en-US",
+      "gender": "female",
+      "model": "kokoro",
+      "voice": "af_aoede",
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/hexgrad/Kokoro-82M"
+    }
+  ]
+}

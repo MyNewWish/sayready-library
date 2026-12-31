@@ -166,6 +166,23 @@
       }
     },
     {
+      "example": "packages/good-unknown-gender.sayready",
+      "about": "An unknown gender of a voice counts as none",
+      "answer": "ok",
+      "package": {
+        "id": "at-the-bakery",
+        "version": 1,
+        "title": "At the bakery",
+        "level": null,
+        "parts": 1,
+        "sentences": 2,
+        "voices": [
+          "emma"
+        ],
+        "languages": []
+      }
+    },
+    {
       "example": "packages/good-longest.sayready",
       "about": "Everything as long as allowed: titles of 40 characters, 300 words in a part, 10 parts, an id of 60 characters",
       "answer": "ok",
@@ -768,6 +785,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -785,6 +803,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [],
         "leftOut": []
       }
@@ -798,6 +817,294 @@
         "name": "My class",
         "categories": [
           "daily-life"
+        ],
+        "voices": [
+          {
+            "id": "model-emma",
+            "preview": "https://example.com/library/voice-model-emma.m4a"
+          }
+        ],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready",
+            "voices": [
+              {
+                "id": "model-emma",
+                "url": "https://example.com/library/a-1-model-emma.sayready"
+              }
+            ]
+          }
+        ],
+        "leftOut": []
+      }
+    },
+    {
+      "example": "libraries/good-voices-of-each-scene.json",
+      "about": "Two voices in the library, and each Scene lists only those it has",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "voices": [
+          {
+            "id": "model-emma",
+            "preview": "https://example.com/library/voice-model-emma.m4a"
+          },
+          {
+            "id": "model-tom"
+          }
+        ],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready",
+            "voices": [
+              {
+                "id": "model-tom",
+                "url": "https://example.com/library/a-1-model-tom.sayready"
+              },
+              {
+                "id": "model-emma",
+                "url": "https://example.com/files/emma.sayready"
+              }
+            ]
+          },
+          {
+            "id": "b",
+            "url": "https://example.com/library/b-1.sayready",
+            "voices": [
+              {
+                "id": "model-emma",
+                "url": "https://example.com/library/a-1-model-emma.sayready"
+              }
+            ]
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": []
+      }
+    },
+    {
+      "example": "libraries/voice-id.json",
+      "about": "The id of a voice isn't an id. The voice is left out, also in the Scenes",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "voices": [
+          {
+            "id": "model-emma",
+            "preview": "https://example.com/library/voice-model-emma.m4a"
+          }
+        ],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready",
+            "voices": [
+              {
+                "id": "model-emma",
+                "url": "https://example.com/library/a-1-model-emma.sayready"
+              }
+            ]
+          }
+        ],
+        "leftOut": []
+      }
+    },
+    {
+      "example": "libraries/voice-no-name.json",
+      "about": "A voice without name. The voice is left out, also in the Scenes",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "voices": [
+          {
+            "id": "model-emma",
+            "preview": "https://example.com/library/voice-model-emma.m4a"
+          }
+        ],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready",
+            "voices": [
+              {
+                "id": "model-emma",
+                "url": "https://example.com/library/a-1-model-emma.sayready"
+              }
+            ]
+          }
+        ],
+        "leftOut": []
+      }
+    },
+    {
+      "example": "libraries/voice-name-too-long.json",
+      "about": "The name of a voice has 31 characters. The voice is left out, also in the Scenes",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "voices": [
+          {
+            "id": "model-emma",
+            "preview": "https://example.com/library/voice-model-emma.m4a"
+          }
+        ],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready",
+            "voices": [
+              {
+                "id": "model-emma",
+                "url": "https://example.com/library/a-1-model-emma.sayready"
+              }
+            ]
+          }
+        ],
+        "leftOut": []
+      }
+    },
+    {
+      "example": "libraries/voice-accent.json",
+      "about": "The accent isn't a language tag. The voice is left out, also in the Scenes",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "voices": [
+          {
+            "id": "model-emma",
+            "preview": "https://example.com/library/voice-model-emma.m4a"
+          }
+        ],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready",
+            "voices": [
+              {
+                "id": "model-emma",
+                "url": "https://example.com/library/a-1-model-emma.sayready"
+              }
+            ]
+          }
+        ],
+        "leftOut": []
+      }
+    },
+    {
+      "example": "libraries/voice-preview-host.json",
+      "about": "A preview on another host. The voice is left out, also in the Scenes",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "voices": [
+          {
+            "id": "model-emma",
+            "preview": "https://example.com/library/voice-model-emma.m4a"
+          }
+        ],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready",
+            "voices": [
+              {
+                "id": "model-emma",
+                "url": "https://example.com/library/a-1-model-emma.sayready"
+              }
+            ]
+          }
+        ],
+        "leftOut": []
+      }
+    },
+    {
+      "example": "libraries/voice-preview-no-size.json",
+      "about": "A preview without size. The voice is left out, also in the Scenes",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "voices": [
+          {
+            "id": "model-emma",
+            "preview": "https://example.com/library/voice-model-emma.m4a"
+          }
+        ],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready",
+            "voices": [
+              {
+                "id": "model-emma",
+                "url": "https://example.com/library/a-1-model-emma.sayready"
+              }
+            ]
+          }
+        ],
+        "leftOut": []
+      }
+    },
+    {
+      "example": "libraries/voice-preview-too-large.json",
+      "about": "A preview of more than 1 MB. The voice is left out, also in the Scenes",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "voices": [
+          {
+            "id": "model-emma",
+            "preview": "https://example.com/library/voice-model-emma.m4a"
+          }
+        ],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready",
+            "voices": [
+              {
+                "id": "model-emma",
+                "url": "https://example.com/library/a-1-model-emma.sayready"
+              }
+            ]
+          }
+        ],
+        "leftOut": []
+      }
+    },
+    {
+      "example": "libraries/voice-id-twice.json",
+      "about": "Two voices with the same id. The first one counts",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "voices": [
+          {
+            "id": "model-emma",
+            "preview": "https://example.com/library/voice-model-emma.m4a"
+          }
         ],
         "packages": [
           {
@@ -816,6 +1123,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -833,6 +1141,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -854,6 +1163,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -871,6 +1181,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -888,6 +1199,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -905,6 +1217,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -929,6 +1242,7 @@
         "categories": [
           "work"
         ],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -946,6 +1260,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -964,6 +1279,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -990,6 +1306,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1016,6 +1333,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1042,6 +1360,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1068,6 +1387,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1094,6 +1414,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1120,6 +1441,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1146,6 +1468,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1172,6 +1495,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1198,6 +1522,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1224,6 +1549,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1250,6 +1576,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1276,6 +1603,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1302,6 +1630,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1328,6 +1657,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1354,6 +1684,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1380,6 +1711,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1406,6 +1738,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1432,6 +1765,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1451,13 +1785,14 @@
       }
     },
     {
-      "example": "libraries/entry-voice-name.json",
-      "about": "A voice without name",
+      "example": "libraries/entry-voice-no-id.json",
+      "about": "A voice without id",
       "address": "https://example.com/library/index.json",
       "answer": "ok",
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1471,7 +1806,170 @@
         "leftOut": [
           {
             "entry": 1,
-            "where": "voices[0].name"
+            "where": "voices[0].id"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-voice-twice.json",
+      "about": "The same voice twice",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "voices": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "voices[1].id"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-voice-no-url.json",
+      "about": "A voice without address",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "voices": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "voices[0].url"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-voice-url.json",
+      "about": "A voice with .. in its path",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "voices": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "voices[0].url"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-voice-no-size.json",
+      "about": "A voice without size",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "voices": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "voices[0].size"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-voice-checksum.json",
+      "about": "The checksum of a voice is too short",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "voices": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "voices[0].sha256"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/official-voice-no-checksum.json",
+      "about": "In the official library, a voice needs a checksum too",
+      "address": "https://example.com/library/index.json",
+      "official": true,
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "voices": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "voices[0].sha256"
           }
         ]
       }
@@ -1484,6 +1982,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1510,6 +2009,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1536,6 +2036,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1562,6 +2063,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1588,6 +2090,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1614,6 +2117,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1640,6 +2144,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1666,6 +2171,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1692,6 +2198,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",
@@ -1718,6 +2225,7 @@
       "library": {
         "name": "My class",
         "categories": [],
+        "voices": [],
         "packages": [
           {
             "id": "a",

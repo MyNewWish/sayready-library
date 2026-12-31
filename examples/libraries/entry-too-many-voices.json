@@ -22,37 +22,70 @@
       "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "voices": [
         {
-          "name": "Emma"
+          "id": "v0",
+          "url": "a-1-v0.sayready",
+          "size": 900000,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         },
         {
-          "name": "Emma"
+          "id": "v1",
+          "url": "a-1-v1.sayready",
+          "size": 900000,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         },
         {
-          "name": "Emma"
+          "id": "v2",
+          "url": "a-1-v2.sayready",
+          "size": 900000,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         },
         {
-          "name": "Emma"
+          "id": "v3",
+          "url": "a-1-v3.sayready",
+          "size": 900000,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         },
         {
-          "name": "Emma"
+          "id": "v4",
+          "url": "a-1-v4.sayready",
+          "size": 900000,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         },
         {
-          "name": "Emma"
+          "id": "v5",
+          "url": "a-1-v5.sayready",
+          "size": 900000,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         },
         {
-          "name": "Emma"
+          "id": "v6",
+          "url": "a-1-v6.sayready",
+          "size": 900000,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         },
         {
-          "name": "Emma"
+          "id": "v7",
+          "url": "a-1-v7.sayready",
+          "size": 900000,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         },
         {
-          "name": "Emma"
+          "id": "v8",
+          "url": "a-1-v8.sayready",
+          "size": 900000,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         },
         {
-          "name": "Emma"
+          "id": "v9",
+          "url": "a-1-v9.sayready",
+          "size": 900000,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         },
         {
-          "name": "Emma"
+          "id": "v10",
+          "url": "a-1-v10.sayready",
+          "size": 900000,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         }
       ]
     },

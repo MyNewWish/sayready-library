@@ -1,5 +1,5 @@
 import { isHttps, readLibrary } from './read-library.ts'
-import { problemOfFile } from './release.ts'
+import { filesOf } from './release.ts'
 
 type Load = (address: string, how: { redirect: 'manual' }) => Promise<Response>
 const MOST_REDIRECTS = 10
@@ -27,10 +27,10 @@ export async function verify(address: string, load: Load = fetch): Promise<strin
   const read = readLibrary(index, { address, official: true })
   if (read.answer === 'refused') return [`${address}: ${read.problems[0]!.message}`]
   const problems = read.leftOut.map(({ entry, where, message }) => `${address}: packages[${entry}].${where}: ${message}`)
-  for (const entry of read.library.packages) {
-    const file = await get(entry.address, load)
-    const problem = typeof file === 'string' ? file : problemOfFile(file, entry)
-    if (problem) problems.push(`${entry.address}: ${problem}`)
+  for (const { file, problemOf } of filesOf(read.library)) {
+    const data = await get(file.address, load)
+    const problem = typeof data === 'string' ? data : problemOf(data)
+    if (problem) problems.push(`${file.address}: ${problem}`)
   }
   return problems
 }

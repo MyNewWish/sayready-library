@@ -41,7 +41,11 @@ Delete its folder, and add its `id` to `library/removed.json`. Users who have it
 
 ## Recorded voices
 
-Computer voices are made and checked by one command, see [`voices.py`](tools/voices.py). Sounds from people go into `voices/<voice id>/<sentence id>.m4a`: AAC, mono, about 64 kbit/s. Only from people who agreed in writing, or from a computer voice whose license allows sharing. The check can't see that, so say in your pull request which one it is, and name it in [`library/SOURCES.md`](library/SOURCES.md).
+All voices are in [`library/voices.json`](library/voices.json), with their model, accent, gender, license and source. Each has one preview in `library/voices`, for all Scenes.
+
+Computer voices are added, made and checked by [`voices.py`](tools/voices.py). A published Scene has one package for each of its voices and one without, so users load only the voice that they choose.
+
+Sounds from people go into `voices/<voice id>/<sentence id>.m4a`: AAC, mono, about 64 kbit/s. Only from people who agreed in writing, or from a computer voice whose license allows sharing. The check can't see that, so say in your pull request which one it is, and add it to `voices.json`.
 
 ## Your own library
 
@@ -59,7 +63,7 @@ Only for MyNewWish, and only from the branch `release`: merge `main` into `relea
 
 `https://github.com/MyNewWish/sayready-library/releases/latest/download/index.json`
 
-Installed apps use this address, so this repository is never renamed or deleted, and only this action makes releases in it. A release holds at most 998 Scenes; the check warns from 800.
+Installed apps use this address, so this repository is never renamed or deleted, and only this action makes releases in it. A release holds at most 1,000 files, so about 98 Scenes with 9 voices each; the check warns from 800 files.
 
 ## Work on the tools
 

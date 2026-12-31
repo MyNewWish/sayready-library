@@ -1,10 +1,10 @@
-import { Fields, isLanguage, parseJson, sameWords, wordsIn } from './fields.ts'
+import { Fields, GENDERS, isLanguage, LEVELS, parseJson, sameWords, wordsIn } from './fields.ts'
 import { orRefused, Refused, type Problem } from './problems.ts'
 import { readZip } from './zip.ts'
 
 export type Sentence = { id: string, text: string }
 export type Part = { id: string, title: string, sentences: Sentence[] }
-export type Voice = { id: string, name: string, accent?: string, sound: string }
+export type Voice = { id: string, name: string, accent?: string, gender?: string, sound: string }
 export type Translation = { title?: string, purpose?: string, description?: string, parts: Record<string, string>, sentences: Record<string, string> }
 export type ScenePackage = {
   id: string, version: number, title: string, parts: Part[], voices: Voice[], translations: Record<string, Translation>
@@ -99,7 +99,7 @@ function readScene(fields: Fields): ScenePackage {
     if (words > MOST_WORDS_IN_PART) part.wrong('sentences', `the part has ${words} words, but at most ${MOST_WORDS_IN_PART} are allowed`)
     return read
   })
-  const level = fields.level()
+  const level = fields.oneOf('level', LEVELS)
   const category = fields.id('category', false)
   const purpose = fields.text('purpose', { most: 100 })
   const description = fields.text('description', { most: 300, lines: true })
@@ -110,9 +110,10 @@ function readScene(fields: Fields): ScenePackage {
     const id = newId(voice, voiceIds)
     const name = voice.text('name', { required: true, most: 30 }) ?? ''
     const accent = voice.language('accent')
+    const gender = voice.oneOf('gender', GENDERS)
     const sound = voice.text('sound', { required: true }) ?? ''
     if (sound && !SOUNDS.includes(sound)) voice.wrong('sound', 'it must be m4a, mp3 or wav')
-    return { id, name, sound, ...(accent ? { accent } : {}) }
+    return { id, name, sound, ...given({ accent, gender }) }
   })
   return { id, version, title, parts, voices, translations: {}, ...given({ level, category, purpose, description, author, license }) }
 }

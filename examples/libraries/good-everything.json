@@ -27,8 +27,10 @@
       ],
       "voices": [
         {
-          "name": "Emma",
-          "accent": "en-US"
+          "id": "model-emma",
+          "url": "a-1-model-emma.sayready",
+          "size": 900000,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         }
       ],
       "translations": {
@@ -46,6 +48,19 @@
       "name": "Daily life",
       "translations": {
         "zh-Hans": "日常生活"
+      }
+    }
+  ],
+  "voices": [
+    {
+      "id": "model-emma",
+      "name": "Emma",
+      "accent": "en-US",
+      "gender": "female",
+      "preview": {
+        "url": "voice-model-emma.m4a",
+        "size": 25000,
+        "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
       }
     }
   ]

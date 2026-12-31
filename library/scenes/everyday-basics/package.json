@@ -198,57 +198,66 @@
   ],
   "voices": [
     {
-      "id": "heart",
+      "id": "kokoro-af-heart",
       "name": "Heart",
       "accent": "en-US",
+      "gender": "female",
       "sound": "m4a"
     },
     {
-      "id": "emma",
+      "id": "kokoro-bf-emma",
       "name": "Emma",
       "accent": "en-GB",
+      "gender": "female",
       "sound": "m4a"
     },
     {
-      "id": "george",
+      "id": "kokoro-bm-george",
       "name": "George",
       "accent": "en-GB",
+      "gender": "male",
       "sound": "m4a"
     },
     {
-      "id": "bella",
+      "id": "kokoro-af-bella",
       "name": "Bella",
       "accent": "en-US",
+      "gender": "female",
       "sound": "m4a"
     },
     {
-      "id": "liam",
+      "id": "kokoro-am-liam",
       "name": "Liam",
       "accent": "en-US",
+      "gender": "male",
       "sound": "m4a"
     },
     {
-      "id": "isabella",
+      "id": "kokoro-bf-isabella",
       "name": "Isabella",
       "accent": "en-GB",
+      "gender": "female",
       "sound": "m4a"
     },
     {
-      "id": "daniel",
+      "id": "kokoro-bm-daniel",
       "name": "Daniel",
       "accent": "en-GB",
+      "gender": "male",
       "sound": "m4a"
     },
     {
-      "id": "sarah",
+      "id": "kokoro-af-sarah",
       "name": "Sarah",
       "accent": "en-US",
+      "gender": "female",
       "sound": "m4a"
     },
     {
-      "id": "lily",
+      "id": "kokoro-bf-lily",
       "name": "Lily",
       "accent": "en-GB",
+      "gender": "female",
       "sound": "m4a"
     }
   ]

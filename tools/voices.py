@@ -1,7 +1,9 @@
-"""Makes the computer voices of a Scene, listens to every sound with speech recognition, and leaves out voices that aren't clear.
+"""Makes the computer voices of Scenes, listens to every sound with speech recognition, and leaves out voices that aren't clear.
 
-  python tools/voices.py list
-  python tools/voices.py make library/scenes/<id> --voices heart,emma,george [--speed 0.9]
+  python tools/voices.py list                                  the voices in library/voices.json
+  python tools/voices.py add kokoro af_sky                     adds a voice of the server, with its preview
+  python tools/voices.py add piper en_GB-cori-high --name Cori --license "…" --source https://…
+  python tools/voices.py make library/scenes/<id> --voices kokoro-af-heart,kokoro-bf-emma [--speed 0.9]
 
 Needs what is already on the computer: ffmpeg, the voice server chorus-tts, and the Python package faster-whisper.
 """
@@ -22,10 +24,11 @@ MOST_VOICES = 10
 OTHER_SPEEDS = [1.0, 0.95, 0.85]
 LOUDNESS = -19  # dB while speaking
 
-# Only Kokoro: its license, Apache 2.0, allows sharing the sounds. Voice id: (the server's name, accent)
-VOICES = {name.split('_')[1]: (name, 'en-GB' if name[0] == 'b' else 'en-US') for name in [
-    'af_heart', 'af_bella', 'af_sarah', 'af_alloy', 'af_aoede', 'af_jessica', 'af_river', 'af_sky', 'am_liam', 'am_puck',
-    'bf_emma', 'bf_isabella', 'bf_lily', 'bm_daniel', 'bm_george']}
+LIBRARY = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'library')
+# The same words for every voice, with a question, a number and a longer Sentence, so that people can compare them
+PREVIEW = {'preview': "Hello! This is how I sound. Shall we practice together? Listen to each sentence first, take a breath, and then say it. It only takes ten minutes a day."}
+# Models whose license allows sharing the sounds of all their voices. For others, find out the license of the single voice
+LICENSES = {'kokoro': ('Apache-2.0', 'https://huggingface.co/hexgrad/Kokoro-82M')}
 
 # ---- Comparing what was heard with what is written ----
 
@@ -127,12 +130,12 @@ class Server:
 
     def speak(self, voice, texts, speed):
         """The sounds as WAV, by id."""
-        items = [{'id': id, 'text': text, 'voice': VOICES[voice][0], 'model': 'kokoro', 'language': 'en', 'speed': speed} for id, text in texts]
+        items = [{'id': id, 'text': text, 'voice': voice['voice'], 'model': voice['model'], 'language': 'en', 'speed': speed} for id, text in texts]
         result = self.call('tools/call', {'name': 'batch_text_to_speech', 'arguments': {'items': items, 'format': 'wav'}})
         sounds = {}
         for item in json.loads(result['content'][0]['text']):
             if not item.get('ok'):
-                raise SystemExit(f'The voice server could not make {voice}/{item["id"]}: {item}')
+                raise SystemExit(f'The voice server could not make {voice["id"]}/{item["id"]}: {item}')
             with urllib.request.urlopen(item['url'], timeout=60) as response:
                 sounds[item['id']] = response.read()
         return sounds
@@ -166,54 +169,117 @@ def listener():
 
 # ---- Commands ----
 
-def make(folder, voices, speed):
-    path = os.path.join(folder, 'package.json')
+def read_json(path):
     with open(path, encoding='utf-8') as file:
-        package = json.load(file)
+        return json.load(file)
+
+
+def write_json(path, value):
+    with open(path, 'w', encoding='utf-8', newline='\n') as file:
+        file.write(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
+
+
+def known_voices():
+    return {voice['id']: voice for voice in read_json(os.path.join(LIBRARY, 'voices.json'))['voices']}
+
+
+def id_of(model, voice):
+    """Says the model and kind, so that cori-high and cori-medium stay apart."""
+    return re.sub('[^a-z0-9]+', '-', f'{model}-{voice}'.lower())
+
+
+def maker_of_files(server, voices, work):
+    """Makes the sounds of a voice as M4A files in [work]."""
+    def make_files(id, texts, speed):
+        files = {}
+        for sentence, wav in server.speak(voices[id], texts, speed).items():
+            name = os.path.join(work, f'{id}-{sentence}-{speed}')
+            with open(name + '.wav', 'wb') as file:
+                file.write(wav)
+            encode(name + '.wav', name + '.m4a')
+            files[sentence] = name + '.m4a'
+        print(f'{id}: {len(files)} sounds at speed {speed}', flush=True)
+        return files
+    return make_files
+
+
+def tell_unclear(misheard, texts):
+    for voice, sounds in misheard.items():
+        for id, heard in sounds.items():
+            print(f'Not clear: {voice}/{id}: "{texts[id]}" was heard as "{heard}"')
+
+
+def add(model, own, name, gender, accent, license, source):
+    id, voices = id_of(model, own), known_voices()
+    if id in voices:
+        raise SystemExit(f'{id} is already in voices.json')
+    if model in LICENSES:
+        license, source = license or LICENSES[model][0], source or LICENSES[model][1]
+    if not license or not source:
+        raise SystemExit(f'Give --license and --source: the sounds are published, so the license of "{own}" must allow sharing them, also commercially')
+    with urllib.request.urlopen(SERVER + '/v1/audio/voices', timeout=60) as response:
+        found = [v for v in json.load(response)['data'] if v['engine'] == model and v['id'] == own]
+    if not found:
+        raise SystemExit(f'The voice server has no voice "{own}" of {model}')
+    gender, accent = gender or found[0].get('gender'), accent or found[0].get('language')
+    if gender not in ('female', 'male') or not re.fullmatch('[a-z]{2}-[A-Z]{2}', accent or ''):
+        raise SystemExit(f'The voice server does not know enough about "{own}". Give --gender female or male, and --accent such as en-GB')
+    name = name or own.split('_')[-1].capitalize()
+    if any((v['name'], v['accent']) == (name, accent) for v in voices.values()):
+        raise SystemExit(f'There is already a voice "{name}" with the accent {accent}, and users don\'t see the model. Give another --name')
+    voice = {'id': id, 'name': name, 'accent': accent, 'gender': gender, 'model': model, 'voice': own, 'license': license, 'source': source}
+    if not make_previews({id: voice}):
+        return 1
+    write_json(os.path.join(LIBRARY, 'voices.json'), {'voices': [*voices.values(), voice]})
+    print(f'Added {id}: {name}, {accent}, {gender}, {license}')
+    return 0
+
+
+def make_previews(voices):
+    """One for each voice. False if one of them isn't clear."""
+    with tempfile.TemporaryDirectory() as work:
+        clear, misheard = make_clear(PREVIEW, list(voices), 1.0, maker_of_files(Server(), voices, work), listener())
+        tell_unclear(misheard, PREVIEW)
+        os.makedirs(os.path.join(LIBRARY, 'voices'), exist_ok=True)
+        for id, files in clear.items():
+            if files:
+                shutil.copyfile(files['preview'], os.path.join(LIBRARY, 'voices', id + '.m4a'))
+    return not any(misheard.values())
+
+
+def make(folder, chosen, speed):
+    path = os.path.join(folder, 'package.json')
+    package, known = read_json(path), known_voices()
     sentences = {s['id']: s['text'] for part in package['parts'] for s in part['sentences']}
-    others = [v for v in package.get('voices', []) if v['id'] not in VOICES]  # recorded from people
-    if len(others) + len(voices) > MOST_VOICES:
-        raise SystemExit(f'A package has at most {MOST_VOICES} voices')
-    hear, server = listener(), Server()
+    others = [v for v in package.get('voices', []) if v['id'] not in known]  # recorded from people
+    if len(others) + len(chosen) > MOST_VOICES:
+        raise SystemExit(f'A Scene has at most {MOST_VOICES} voices')
 
     with tempfile.TemporaryDirectory() as work:
-        def make_files(voice, texts, at):
-            files = {}
-            for id, wav in server.speak(voice, texts, at).items():
-                name = os.path.join(work, f'{voice}-{id}-{at}')
-                with open(name + '.wav', 'wb') as file:
-                    file.write(wav)
-                encode(name + '.wav', name + '.m4a')
-                files[id] = name + '.m4a'
-            print(f'{voice}: {len(files)} sounds at speed {at}', flush=True)
-            return files
-
-        clear, misheard = make_clear(sentences, voices, speed, make_files, hear)
-        for voice, sounds in misheard.items():
-            for id, heard in sounds.items():
-                print(f'Not clear: {voice}/{id}: "{sentences[id]}" was heard as "{heard}"')
+        clear, misheard = make_clear(sentences, chosen, speed, maker_of_files(Server(), known, work), listener())
+        tell_unclear(misheard, sentences)
         unclear = unclear_sentences(misheard)
         if unclear:
             print(f'\nNothing was written. Several voices have the same problem, so write these Sentences in other words: {", ".join(unclear)}')
             return 1
-        kept = [voice for voice in voices if not misheard[voice]]
+        kept = [voice for voice in chosen if not misheard[voice]]
         if not kept:
             print('\nNothing was written, because no voice is clear. Choose other voices')
             return 1
-
-        for voice in VOICES:
+        for voice in known:
             shutil.rmtree(os.path.join(folder, 'voices', voice), ignore_errors=True)
         for voice in kept:
             os.makedirs(os.path.join(folder, 'voices', voice))
             for id, file in clear[voice].items():
                 shutil.copyfile(file, os.path.join(folder, 'voices', voice, id + '.m4a'))
 
-    package['voices'] = others + [{'id': v, 'name': v.capitalize(), 'accent': VOICES[v][1], 'sound': 'm4a'} for v in kept]
-    with open(path, 'w', encoding='utf-8', newline='\n') as file:
-        file.write(json.dumps(package, ensure_ascii=False, indent=2) + '\n')
-    size = sum(os.path.getsize(os.path.join(folder, 'voices', v, id + '.m4a')) for v in kept for id in sentences)
-    print(f'\nKept {len(kept)} voices, {size / 1e6:.1f} MB: {", ".join(kept)}')
-    left_out = [voice for voice in voices if misheard[voice]]
+    package['voices'] = others + [{**{key: known[v][key] for key in ('id', 'name', 'accent', 'gender')}, 'sound': 'm4a'} for v in kept]
+    write_json(path, package)
+    print('\nKept:')
+    for voice in kept:
+        size = sum(os.path.getsize(os.path.join(folder, 'voices', voice, id + '.m4a')) for id in sentences)
+        print(f'  {voice}: {size / 1e6:.1f} MB')
+    left_out = [voice for voice in chosen if misheard[voice]]
     if left_out:
         print(f'Left out, because not every Sentence is clear: {", ".join(left_out)}')
     return 0
@@ -224,20 +290,32 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('list', help='the voices to choose from')
+    commands.add_parser('previews', help='makes the previews that are missing')
+    adder = commands.add_parser('add', help='adds a voice of the server to voices.json and makes its preview')
+    adder.add_argument('model', help='such as kokoro')
+    adder.add_argument('voice', help="the model's own name for the voice, such as af_sky")
+    for option in ('name', 'gender', 'accent', 'license', 'source'):
+        adder.add_argument('--' + option)
     maker = commands.add_parser('make', help='makes and checks all sounds of a Scene')
     maker.add_argument('folder')
-    maker.add_argument('--voices', required=True, help='ids from "list" with commas. The first is selected when the user starts')
+    maker.add_argument('--voices', required=True, help='ids from "list" with commas. The first is offered first')
     maker.add_argument('--speed', type=float, default=1.0, help='0.9 is good for beginners')
     given = parser.parse_args()
+    known = known_voices()
     if given.command == 'list':
-        for id, (name, accent) in VOICES.items():
-            print(f'{id:10} {"American" if accent == "en-US" else "British":10} {"female" if name[1] == "f" else "male":8} {name}')
+        for voice in known.values():
+            print(f'{voice["id"]:28} {voice["name"]:12} {voice["accent"]:7} {voice["gender"]:7} {voice["license"]}')
         return 0
-    voices = list(dict.fromkeys(given.voices.split(',')))
-    unknown = [voice for voice in voices if voice not in VOICES]
+    if given.command == 'previews':
+        missing = {id: voice for id, voice in known.items() if not os.path.exists(os.path.join(LIBRARY, 'voices', id + '.m4a'))}
+        return 0 if not missing or make_previews(missing) else 1
+    if given.command == 'add':
+        return add(given.model, given.voice, given.name, given.gender, given.accent, given.license, given.source)
+    chosen = list(dict.fromkeys(given.voices.split(',')))
+    unknown = [voice for voice in chosen if voice not in known]
     if unknown:
-        raise SystemExit(f'Unknown voices: {", ".join(unknown)}. See: python tools/voices.py list')
-    return make(given.folder, voices, given.speed)
+        raise SystemExit(f'Not in voices.json: {", ".join(unknown)}. See "list", or add them with "add"')
+    return make(given.folder, chosen, given.speed)
 
 
 if __name__ == '__main__':

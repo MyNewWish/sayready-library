@@ -49,7 +49,7 @@ export async function publish(folder: string, place: Place, say: (line: string) 
   } finally {
     rmSync(ready, { recursive: true, force: true })
   }
-  const packed = library.packages.filter(checked => !checked.unchanged)
+  const packed = library.packages.filter(checked => [checked.withoutVoice, ...checked.withVoice.values()].some(variant => !variant.unchanged))
   say(`Release ${number} has ${library.packages.length} Scenes, ${packed.length} of them new or changed${packed.length > 0 ? `: ${packed.map(p => p.scene.id).join(', ')}` : ''}`)
   return release
 }
