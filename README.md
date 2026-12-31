@@ -1,0 +1,71 @@
+# SayReady Scene library
+
+The Scenes that [MyNewWish](https://github.com/MyNewWish) publishes for the app SayReady. A Scene is several short texts that tell one story, to practice speaking English.
+
+- [`library/`](library) has the Scenes, one folder for each
+- [`FORMAT.md`](FORMAT.md) describes the files, also for your own library
+- [`examples/`](examples/README.md) has right and wrong files with the expected answer, for everybody who writes a program that reads them
+- [`tools/`](tools) has the check and the publishing
+
+## Check your changes
+
+You need [Node.js](https://nodejs.org) 24 or newer, and nothing else:
+
+```
+npm run check
+```
+
+It names every file and field that is wrong, and how to make it right. Every pull request runs the same check, and also compares with the last release.
+
+## Add a Scene
+
+Copy a folder in `library/scenes` and change the copy:
+
+- The name of the folder is the `id`: only `a`–`z`, `0`–`9` and `-`. It never changes. No other Scene has or had it
+- `version` is 1
+- `level` is `beginner`, `intermediate` or `advanced`, and `category` is one from `library/library.json`
+- `purpose` is one line that the user sees under the title. `description` has more words that the search finds
+- 1 to 10 parts, each with 3 to 12 Sentences. A Sentence has at most 25 words and ends in `.`, `?` or `!`
+- Every Sentence has an `id` that is unique in the Scene, such as `s1`
+- `translations/zh-Hans.json` has the same in Simplified Chinese, and the meaning of each Sentence. It's optional, and so is each text in it. Other languages are welcome too
+
+Only add words that you wrote yourself or that are free to share. For a speech or another text, name the source in [`library/SOURCES.md`](library/SOURCES.md).
+
+## Correct a Scene
+
+Change it and make its `version` one higher, also if you only change a translation. A Sentence keeps its `id` when a mistake in it is corrected.
+
+## Remove a Scene
+
+Delete its folder, and add its `id` to `library/removed.json`. Users who have it keep it.
+
+## Recorded voices
+
+They go into `voices/<voice id>/<sentence id>.m4a`: AAC, mono, about 64 kbit/s. Only from people who agreed in writing, or from a computer voice whose license allows sharing. The check can't see that, so say in your pull request which one it is.
+
+## Your own library
+
+You don't need this repository for that. Put your packages and an `index.json` on any web server with HTTPS, or in the releases of your own GitHub repository. This makes all files from a folder like `library/`:
+
+```
+node tools/library.ts publish <your folder> --to <folder for releases>
+```
+
+It uses the stricter rules of this library, which `FORMAT.md` lists at its end.
+
+## Publish
+
+Only for MyNewWish: **Actions > Publish > Run workflow**. It checks everything, packs what is new or changed, takes all other packages unchanged from the last release, and uploads to a draft. The draft becomes the latest release only when everything is there. Then it loads the library from its address and compares every size and checksum:
+
+`https://github.com/MyNewWish/sayready-library/releases/latest/download/index.json`
+
+Installed apps use this address, so this repository is never renamed or deleted, and only this action makes releases in it. A release holds at most 998 Scenes; the check warns from 800.
+
+## Work on the tools
+
+`npm ci`, then `npm test` and `npm run typecheck`.
+
+## Licenses
+
+- The code in `tools`, `tests` and `examples/make.ts`: [GPL v3](LICENSE)
+- Everything else: [CC BY-SA 4.0](LICENSE-CONTENT), by MyNewWish. In a Scene whose `license` is "Public domain", that is for the English words of the speech; its translations and descriptions are CC BY-SA 4.0 too

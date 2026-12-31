@@ -1,0 +1,123 @@
+{
+  "type": "sayready-package",
+  "format": 1,
+  "id": "kennedy-we-choose-the-moon",
+  "version": 1,
+  "level": "intermediate",
+  "category": "speeches",
+  "title": "Kennedy: We choose to go to the moon",
+  "purpose": "Practice energy and questions with excerpts from a speech of 1962",
+  "description": "John F. Kennedy, JFK, president, famous speech, Rice University, Houston, 1962, space, moon, rocket, science, university, students",
+  "author": "John F. Kennedy",
+  "license": "Public domain",
+  "parts": [
+    {
+      "id": "a-brief-first-lecture",
+      "title": "A brief first lecture",
+      "sentences": [
+        {
+          "id": "s1",
+          "text": "I appreciate your president having made me an honorary visiting professor."
+        },
+        {
+          "id": "s2",
+          "text": "And I will assure you that my first lecture will be very brief."
+        },
+        {
+          "id": "s3",
+          "text": "We meet at a college noted for knowledge, in a city noted for progress, in a state noted for strength."
+        },
+        {
+          "id": "s4",
+          "text": "The greater our knowledge increases, the greater our ignorance unfolds."
+        }
+      ]
+    },
+    {
+      "id": "fifty-years-of-history",
+      "title": "History in fifty years",
+      "sentences": [
+        {
+          "id": "s5",
+          "text": "Only five years ago man learned to write and use a cart with wheels."
+        },
+        {
+          "id": "s6",
+          "text": "The printing press came this year."
+        },
+        {
+          "id": "s7",
+          "text": "Newton explored the meaning of gravity."
+        },
+        {
+          "id": "s8",
+          "text": "Last month electric lights and telephones and automobiles and airplanes became available."
+        },
+        {
+          "id": "s9",
+          "text": "This is a breathtaking pace."
+        }
+      ]
+    },
+    {
+      "id": "why-the-moon",
+      "title": "Why the moon?",
+      "sentences": [
+        {
+          "id": "s10",
+          "text": "But why, some say, the moon?"
+        },
+        {
+          "id": "s11",
+          "text": "Why choose this as our goal?"
+        },
+        {
+          "id": "s12",
+          "text": "And they may well ask why climb the highest mountain?"
+        },
+        {
+          "id": "s13",
+          "text": "Why, 35 years ago, fly the Atlantic?"
+        },
+        {
+          "id": "s14",
+          "text": "Why does Rice play Texas?"
+        },
+        {
+          "id": "s15",
+          "text": "We choose to go to the moon in this decade and do the other things."
+        },
+        {
+          "id": "s16",
+          "text": "Not because they are easy, but because they are hard."
+        }
+      ]
+    },
+    {
+      "id": "space-is-there",
+      "title": "Space is there",
+      "sentences": [
+        {
+          "id": "s17",
+          "text": "I don't think we ought to waste any money, but I think we ought to do the job."
+        },
+        {
+          "id": "s18",
+          "text": "But it will be done."
+        },
+        {
+          "id": "s19",
+          "text": "And it will be done before the end of this decade."
+        },
+        {
+          "id": "s20",
+          "text": "Well, space is there, and we're going to climb it."
+        },
+        {
+          "id": "s21",
+          "text": "And the moon and the planets are there, and new hopes for knowledge and peace are there."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "type": "sayready-package",
+  "format": 1,
+  "id": "talk-to-your-professor",
+  "version": 1,
+  "level": "intermediate",
+  "category": "study",
+  "title": "Talk to your professor",
+  "purpose": "Ask for help with a paper, and for more time to finish it",
+  "description": "University, college, office hours, teacher, essay, paper, deadline, extension, grade, feedback",
+  "author": "MyNewWish",
+  "license": "CC BY-SA 4.0",
+  "parts": [
+    {
+      "id": "ask-about-the-topic",
+      "title": "Ask about the topic",
+      "sentences": [
+        {
+          "id": "s1",
+          "text": "Good afternoon, Professor Lee, is this a good time?"
+        },
+        {
+          "id": "s2",
+          "text": "I'm in your history class on Monday mornings."
+        },
+        {
+          "id": "s3",
+          "text": "I have a question about the final paper."
+        },
+        {
+          "id": "s4",
+          "text": "I'd like to write about how trains changed small towns."
+        },
+        {
+          "id": "s5",
+          "text": "Is that topic too broad for ten pages?"
+        },
+        {
+          "id": "s6",
+          "text": "Maybe I could look at just one town instead."
+        }
+      ]
+    },
+    {
+      "id": "ask-for-more-time",
+      "title": "Ask for more time",
+      "sentences": [
+        {
+          "id": "s7",
+          "text": "I wanted to talk to you about the deadline."
+        },
+        {
+          "id": "s8",
+          "text": "I was sick last week, and I couldn't get to the library."
+        },
+        {
+          "id": "s9",
+          "text": "I've finished the first half, and I brought it with me."
+        },
+        {
+          "id": "s10",
+          "text": "Would it be possible to hand it in three days later?"
+        },
+        {
+          "id": "s11",
+          "text": "I can show you a note from my doctor."
+        },
+        {
+          "id": "s12",
+          "text": "Thank you, I'll send it to you by Friday evening."
+        }
+      ]
+    },
+    {
+      "id": "understand-the-grade",
+      "title": "Understand the grade",
+      "sentences": [
+        {
+          "id": "s13",
+          "text": "Thank you for your comments on my paper."
+        },
+        {
+          "id": "s14",
+          "text": "I was hoping for a better grade, and I'd like to understand it."
+        },
+        {
+          "id": "s15",
+          "text": "Could you show me where my argument is weak?"
+        },
+        {
+          "id": "s16",
+          "text": "So I should explain my sources in more detail."
+        },
+        {
+          "id": "s17",
+          "text": "What would you do differently in the introduction?"
+        },
+        {
+          "id": "s18",
+          "text": "That helps me a lot for the next paper."
+        }
+      ]
+    }
+  ]
+}

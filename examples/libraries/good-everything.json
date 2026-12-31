@@ -1,0 +1,52 @@
+{
+  "type": "sayready-library",
+  "format": 1,
+  "name": "My class",
+  "packages": [
+    {
+      "id": "a",
+      "version": 1,
+      "format": 1,
+      "url": "a-1.sayready",
+      "size": 700,
+      "title": "a",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "level": "beginner",
+      "category": "daily-life",
+      "purpose": "Buy bread",
+      "description": "Bakery, bread",
+      "author": "Emma",
+      "license": "CC BY-SA 4.0",
+      "parts": [
+        "Buy bread"
+      ],
+      "sentences": 2,
+      "firstSentences": [
+        "Good morning, is this bread still warm?",
+        "I'll take two rolls, please."
+      ],
+      "voices": [
+        {
+          "name": "Emma",
+          "accent": "en-US"
+        }
+      ],
+      "translations": {
+        "zh-Hans": {
+          "title": "在面包店",
+          "purpose": "买面包",
+          "description": "面包店 面包"
+        }
+      }
+    }
+  ],
+  "categories": [
+    {
+      "id": "daily-life",
+      "name": "Daily life",
+      "translations": {
+        "zh-Hans": "日常生活"
+      }
+    }
+  ]
+}

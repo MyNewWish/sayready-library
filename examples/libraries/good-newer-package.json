@@ -1,0 +1,23 @@
+{
+  "type": "sayready-library",
+  "format": 1,
+  "name": "My class",
+  "packages": [
+    {
+      "id": "a",
+      "version": 1,
+      "format": 1,
+      "url": "a-1.sayready",
+      "size": 700,
+      "title": "a"
+    },
+    {
+      "id": "b",
+      "version": 1,
+      "format": 2,
+      "url": "b-1.sayready",
+      "size": 700,
+      "title": "b"
+    }
+  ]
+}

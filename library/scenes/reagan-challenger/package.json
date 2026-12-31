@@ -1,0 +1,115 @@
+{
+  "type": "sayready-package",
+  "format": 1,
+  "id": "reagan-challenger",
+  "version": 1,
+  "level": "intermediate",
+  "category": "speeches",
+  "title": "Reagan: The Challenger crew",
+  "purpose": "Speak gently about a loss with excerpts from a speech of 1986",
+  "description": "Ronald Reagan, president, famous speech, 1986, space shuttle Challenger, astronauts, accident, mourning, condolences, comfort, children",
+  "author": "Ronald Reagan",
+  "license": "Public domain",
+  "parts": [
+    {
+      "id": "a-day-for-mourning",
+      "title": "A day for mourning",
+      "sentences": [
+        {
+          "id": "s1",
+          "text": "Today is a day for mourning and remembering."
+        },
+        {
+          "id": "s2",
+          "text": "We know we share this pain with all of the people of our country."
+        },
+        {
+          "id": "s3",
+          "text": "This is truly a national loss."
+        },
+        {
+          "id": "s4",
+          "text": "We mourn their loss as a nation together."
+        }
+      ]
+    },
+    {
+      "id": "to-the-families",
+      "title": "To the families",
+      "sentences": [
+        {
+          "id": "s5",
+          "text": "But we feel the loss, and we're thinking about you so very much."
+        },
+        {
+          "id": "s6",
+          "text": "Your loved ones were daring and brave."
+        },
+        {
+          "id": "s7",
+          "text": "They had a hunger to explore the universe and discover its truths."
+        },
+        {
+          "id": "s8",
+          "text": "They wished to serve, and they did."
+        },
+        {
+          "id": "s9",
+          "text": "They served all of us."
+        }
+      ]
+    },
+    {
+      "id": "we-are-still-pioneers",
+      "title": "We are still pioneers",
+      "sentences": [
+        {
+          "id": "s10",
+          "text": "We've grown used to wonders in this century."
+        },
+        {
+          "id": "s11",
+          "text": "It's hard to dazzle us."
+        },
+        {
+          "id": "s12",
+          "text": "We've grown used to the idea of space, and perhaps we forget that we've only just begun."
+        },
+        {
+          "id": "s13",
+          "text": "We're still pioneers."
+        },
+        {
+          "id": "s14",
+          "text": "The future doesn't belong to the fainthearted; it belongs to the brave."
+        }
+      ]
+    },
+    {
+      "id": "our-journeys-continue",
+      "title": "Our journeys continue",
+      "sentences": [
+        {
+          "id": "s15",
+          "text": "I've always had great faith in and respect for our space program."
+        },
+        {
+          "id": "s16",
+          "text": "We don't hide our space program."
+        },
+        {
+          "id": "s17",
+          "text": "We don't keep secrets and cover things up."
+        },
+        {
+          "id": "s18",
+          "text": "We'll continue our quest in space."
+        },
+        {
+          "id": "s19",
+          "text": "Nothing ends here; our hopes and our journeys continue."
+        }
+      ]
+    }
+  ]
+}

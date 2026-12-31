@@ -1,0 +1,111 @@
+{
+  "type": "sayready-package",
+  "format": 1,
+  "id": "kennedy-inaugural-address",
+  "version": 1,
+  "level": "advanced",
+  "category": "speeches",
+  "title": "Kennedy: Ask not",
+  "purpose": "Practice contrast and rhythm with excerpts from the inaugural address of 1961",
+  "description": "John F. Kennedy, JFK, president, famous speech, inaugural address, 1961, ask not what your country can do for you, liberty, peace",
+  "author": "John F. Kennedy",
+  "license": "Public domain",
+  "parts": [
+    {
+      "id": "a-celebration-of-freedom",
+      "title": "A celebration of freedom",
+      "sentences": [
+        {
+          "id": "s1",
+          "text": "We observe today not a victory of party but a celebration of freedom."
+        },
+        {
+          "id": "s2",
+          "text": "Symbolizing an end as well as a beginning, signifying renewal as well as change."
+        },
+        {
+          "id": "s3",
+          "text": "The world is very different now."
+        },
+        {
+          "id": "s4",
+          "text": "We dare not forget today that we are the heirs of that first revolution."
+        }
+      ]
+    },
+    {
+      "id": "stronger-together",
+      "title": "Stronger together",
+      "sentences": [
+        {
+          "id": "s5",
+          "text": "United there is little we cannot do in a host of cooperative ventures."
+        },
+        {
+          "id": "s6",
+          "text": "Divided there is little we can do."
+        },
+        {
+          "id": "s7",
+          "text": "If a free society cannot help the many who are poor, it cannot save the few who are rich."
+        }
+      ]
+    },
+    {
+      "id": "let-us-begin",
+      "title": "Let us begin",
+      "sentences": [
+        {
+          "id": "s8",
+          "text": "Let us never negotiate out of fear."
+        },
+        {
+          "id": "s9",
+          "text": "But let us never fear to negotiate."
+        },
+        {
+          "id": "s10",
+          "text": "Let both sides explore what problems unite us instead of belaboring those problems which divide us."
+        },
+        {
+          "id": "s11",
+          "text": "Let both sides seek to invoke the wonders of science instead of its terrors."
+        },
+        {
+          "id": "s12",
+          "text": "All this will not be finished in the first one hundred days."
+        },
+        {
+          "id": "s13",
+          "text": "But let us begin."
+        }
+      ]
+    },
+    {
+      "id": "ask-not",
+      "title": "Ask not",
+      "sentences": [
+        {
+          "id": "s14",
+          "text": "In your hands, my fellow citizens, more than mine, will rest the final success or failure of our course."
+        },
+        {
+          "id": "s15",
+          "text": "Will you join in that historic effort?"
+        },
+        {
+          "id": "s16",
+          "text": "I do not shrink from this responsibility."
+        },
+        {
+          "id": "s17",
+          "text": "I welcome it."
+        },
+        {
+          "id": "s18",
+          "text": "And so, my fellow Americans: ask not what your country can do for you, ask what you can do for your country."
+        }
+      ]
+    }
+  ]
+}

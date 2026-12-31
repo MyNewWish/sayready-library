@@ -1,0 +1,21 @@
+name: Publish
+on: workflow_dispatch
+permissions:
+  contents: write
+concurrency:
+  group: publish
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - name: Publish the library as the latest release
+        run: node tools/library.ts publish --to "github:$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}

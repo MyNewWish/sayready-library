@@ -1,0 +1,15 @@
+{
+  "type": "sayready-library",
+  "format": 1,
+  "name": "My class",
+  "packages": [
+    {
+      "id": "a",
+      "version": 1,
+      "format": 1,
+      "url": "https://example.com/files/a.zip",
+      "size": 700,
+      "title": "a"
+    }
+  ]
+}

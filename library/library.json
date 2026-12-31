@@ -1,0 +1,47 @@
+{
+  "name": "MyNewWish",
+  "categories": [
+    {
+      "id": "work",
+      "name": "Work",
+      "translations": {
+        "zh-Hans": "工作"
+      }
+    },
+    {
+      "id": "travel",
+      "name": "Travel",
+      "translations": {
+        "zh-Hans": "旅行"
+      }
+    },
+    {
+      "id": "daily-life",
+      "name": "Daily life",
+      "translations": {
+        "zh-Hans": "日常生活"
+      }
+    },
+    {
+      "id": "social",
+      "name": "Social",
+      "translations": {
+        "zh-Hans": "社交"
+      }
+    },
+    {
+      "id": "study",
+      "name": "Study",
+      "translations": {
+        "zh-Hans": "学习"
+      }
+    },
+    {
+      "id": "speeches",
+      "name": "Speeches",
+      "translations": {
+        "zh-Hans": "演讲"
+      }
+    }
+  ]
+}

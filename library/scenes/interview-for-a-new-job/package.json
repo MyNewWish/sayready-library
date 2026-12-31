@@ -1,0 +1,105 @@
+{
+  "type": "sayready-package",
+  "format": 1,
+  "id": "interview-for-a-new-job",
+  "version": 1,
+  "level": "intermediate",
+  "category": "work",
+  "title": "Interview for a new job",
+  "purpose": "Talk about your experience and agree on the next steps",
+  "description": "Job interview, hiring, recruiter, application, career change, strengths, experience, salary, pay, start date",
+  "author": "MyNewWish",
+  "license": "CC BY-SA 4.0",
+  "parts": [
+    {
+      "id": "talk-to-the-recruiter",
+      "title": "Talk to the recruiter",
+      "sentences": [
+        {
+          "id": "s1",
+          "text": "Hello, this is Daniel, and yes, I have a few minutes now."
+        },
+        {
+          "id": "s2",
+          "text": "I saw your ad last week, and it sounded just like me."
+        },
+        {
+          "id": "s3",
+          "text": "At the moment, I plan deliveries for a furniture store."
+        },
+        {
+          "id": "s4",
+          "text": "I'm looking for a bigger team and new tasks."
+        },
+        {
+          "id": "s5",
+          "text": "Tuesday at ten would suit me very well."
+        },
+        {
+          "id": "s6",
+          "text": "Will the interview be by video or in your office?"
+        }
+      ]
+    },
+    {
+      "id": "show-your-experience",
+      "title": "Show your experience",
+      "sentences": [
+        {
+          "id": "s7",
+          "text": "Thank you for inviting me today."
+        },
+        {
+          "id": "s8",
+          "text": "I've planned deliveries for four years, up to sixty a day."
+        },
+        {
+          "id": "s9",
+          "text": "Last winter, a storm closed the main road for two days."
+        },
+        {
+          "id": "s10",
+          "text": "I called every customer myself and found a new date for each of them."
+        },
+        {
+          "id": "s11",
+          "text": "In the end, we lost only one order."
+        },
+        {
+          "id": "s12",
+          "text": "I stay calm when plans change, and I like to find a way."
+        }
+      ]
+    },
+    {
+      "id": "agree-on-the-details",
+      "title": "Agree on the details",
+      "sentences": [
+        {
+          "id": "s13",
+          "text": "Could you tell me what salary you have in mind for this job?"
+        },
+        {
+          "id": "s14",
+          "text": "That's a little less than I was hoping for."
+        },
+        {
+          "id": "s15",
+          "text": "Is there room to talk about it after the first six months?"
+        },
+        {
+          "id": "s16",
+          "text": "I have to give my company four weeks' notice."
+        },
+        {
+          "id": "s17",
+          "text": "So I could start at the beginning of March."
+        },
+        {
+          "id": "s18",
+          "text": "When will you make your decision?"
+        }
+      ]
+    }
+  ]
+}

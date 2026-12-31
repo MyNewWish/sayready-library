@@ -1,0 +1,1415 @@
+{
+  "format": 1,
+  "packages": [
+    {
+      "example": "packages/good-smallest.sayready",
+      "about": "Only the required fields, compressed",
+      "answer": "ok",
+      "package": {
+        "id": "at-the-bakery",
+        "version": 1,
+        "title": "At the bakery",
+        "level": null,
+        "parts": 1,
+        "sentences": 2,
+        "voices": [],
+        "languages": []
+      }
+    },
+    {
+      "example": "packages/good-not-compressed.sayready",
+      "about": "The same, but not compressed",
+      "answer": "ok",
+      "package": {
+        "id": "at-the-bakery",
+        "version": 1,
+        "title": "At the bakery",
+        "level": null,
+        "parts": 1,
+        "sentences": 2,
+        "voices": [],
+        "languages": []
+      }
+    },
+    {
+      "example": "packages/good-everything.sayready",
+      "about": "Every field, two languages, two voices",
+      "answer": "ok",
+      "package": {
+        "id": "at-the-bakery",
+        "version": 7,
+        "title": "At the bakery",
+        "level": "intermediate",
+        "parts": 2,
+        "sentences": 4,
+        "voices": [
+          "emma",
+          "tom"
+        ],
+        "languages": [
+          "de",
+          "zh-Hans"
+        ]
+      }
+    },
+    {
+      "example": "packages/good-one-folder.sayready",
+      "about": "All files are inside one folder",
+      "answer": "ok",
+      "package": {
+        "id": "at-the-bakery",
+        "version": 1,
+        "title": "At the bakery",
+        "level": null,
+        "parts": 1,
+        "sentences": 2,
+        "voices": [
+          "emma"
+        ],
+        "languages": []
+      }
+    },
+    {
+      "example": "packages/good-finder.sayready",
+      "about": "Packed as Finder on a Mac does: one folder, sizes after the data, .DS_Store and __MACOSX",
+      "answer": "ok",
+      "package": {
+        "id": "at-the-bakery",
+        "version": 1,
+        "title": "At the bakery",
+        "level": null,
+        "parts": 1,
+        "sentences": 2,
+        "voices": [
+          "emma"
+        ],
+        "languages": []
+      }
+    },
+    {
+      "example": "packages/good-unknown-fields.sayready",
+      "about": "Fields and files that nobody knows yet are ignored",
+      "answer": "ok",
+      "package": {
+        "id": "at-the-bakery",
+        "version": 1,
+        "title": "At the bakery",
+        "level": null,
+        "parts": 1,
+        "sentences": 2,
+        "voices": [],
+        "languages": []
+      }
+    },
+    {
+      "example": "packages/good-mp3.sayready",
+      "about": "A voice in MP3",
+      "answer": "ok",
+      "package": {
+        "id": "at-the-bakery",
+        "version": 1,
+        "title": "At the bakery",
+        "level": null,
+        "parts": 1,
+        "sentences": 2,
+        "voices": [
+          "emma"
+        ],
+        "languages": []
+      }
+    },
+    {
+      "example": "packages/good-wav.sayready",
+      "about": "A voice in WAV",
+      "answer": "ok",
+      "package": {
+        "id": "at-the-bakery",
+        "version": 1,
+        "title": "At the bakery",
+        "level": null,
+        "parts": 1,
+        "sentences": 2,
+        "voices": [
+          "emma"
+        ],
+        "languages": []
+      }
+    },
+    {
+      "example": "packages/good-bom.sayready",
+      "about": "package.json begins with a BOM",
+      "answer": "ok",
+      "package": {
+        "id": "at-the-bakery",
+        "version": 1,
+        "title": "At the bakery",
+        "level": null,
+        "parts": 1,
+        "sentences": 2,
+        "voices": [],
+        "languages": []
+      }
+    },
+    {
+      "example": "packages/good-unknown-level.sayready",
+      "about": "An unknown level counts as no level",
+      "answer": "ok",
+      "package": {
+        "id": "at-the-bakery",
+        "version": 1,
+        "title": "At the bakery",
+        "level": null,
+        "parts": 1,
+        "sentences": 2,
+        "voices": [],
+        "languages": []
+      }
+    },
+    {
+      "example": "packages/good-longest.sayready",
+      "about": "Everything as long as allowed: titles of 40 characters, 300 words in a part, 10 parts, an id of 60 characters",
+      "answer": "ok",
+      "package": {
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "version": 1,
+        "title": "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+        "level": null,
+        "parts": 10,
+        "sentences": 39,
+        "voices": [],
+        "languages": []
+      }
+    },
+    {
+      "example": "packages/good-dashes-are-not-words.sayready",
+      "about": "A mark standing alone isn't a word, so this part has 300 words",
+      "answer": "ok",
+      "package": {
+        "id": "at-the-bakery",
+        "version": 1,
+        "title": "At the bakery",
+        "level": null,
+        "parts": 1,
+        "sentences": 30,
+        "voices": [],
+        "languages": []
+      }
+    },
+    {
+      "example": "packages/bad-not-a-zip.sayready",
+      "about": "A text file with the name of a package",
+      "answer": "refused",
+      "reason": "not-a-package"
+    },
+    {
+      "example": "packages/bad-no-package-json.sayready",
+      "about": "A zip without package.json",
+      "answer": "refused",
+      "reason": "not-a-package"
+    },
+    {
+      "example": "packages/bad-two-folders.sayready",
+      "about": "Two folders with a package.json each",
+      "answer": "refused",
+      "reason": "not-a-package"
+    },
+    {
+      "example": "packages/bad-folder-in-folder.sayready",
+      "about": "package.json is two folders deep",
+      "answer": "refused",
+      "reason": "not-a-package"
+    },
+    {
+      "example": "packages/bad-type.sayready",
+      "about": "The type is another one",
+      "answer": "refused",
+      "reason": "not-a-package",
+      "file": "package.json",
+      "where": "type"
+    },
+    {
+      "example": "packages/bad-newer-format.sayready",
+      "about": "Format 2. The rest is different too, but the format is read first",
+      "answer": "refused",
+      "reason": "newer-format",
+      "file": "package.json",
+      "where": "format"
+    },
+    {
+      "example": "packages/bad-cut-off.sayready",
+      "about": "The end of the file is missing",
+      "answer": "refused",
+      "reason": "damaged"
+    },
+    {
+      "example": "packages/bad-checksum.sayready",
+      "about": "The zip's checksum doesn't fit package.json",
+      "answer": "refused",
+      "reason": "damaged",
+      "file": "package.json"
+    },
+    {
+      "example": "packages/bad-size.sayready",
+      "about": "A sound unpacks to 201 MB, but the zip says 1,000 bytes",
+      "answer": "refused",
+      "reason": "damaged",
+      "file": "voices/emma/s1.wav"
+    },
+    {
+      "example": "packages/bad-too-large-unpacked.sayready",
+      "about": "A small file that unpacks to 220 MB",
+      "answer": "refused",
+      "reason": "too-large"
+    },
+    {
+      "example": "packages/bad-too-many-files.sayready",
+      "about": "10,001 files",
+      "answer": "refused",
+      "reason": "too-large"
+    },
+    {
+      "example": "packages/bad-name-parent.sayready",
+      "about": "A name with ..",
+      "answer": "refused",
+      "reason": "dangerous-name",
+      "file": "voices/../../evil.txt"
+    },
+    {
+      "example": "packages/bad-name-absolute.sayready",
+      "about": "An absolute name",
+      "answer": "refused",
+      "reason": "dangerous-name",
+      "file": "/etc/evil.txt"
+    },
+    {
+      "example": "packages/bad-name-drive.sayready",
+      "about": "An absolute name of Windows",
+      "answer": "refused",
+      "reason": "dangerous-name",
+      "file": "C:/evil.txt"
+    },
+    {
+      "example": "packages/bad-name-backslash.sayready",
+      "about": "A name with \\",
+      "answer": "refused",
+      "reason": "dangerous-name",
+      "file": "..\\evil.txt"
+    },
+    {
+      "example": "packages/bad-link.sayready",
+      "about": "A link to another file",
+      "answer": "refused",
+      "reason": "dangerous-name",
+      "file": "link"
+    },
+    {
+      "example": "packages/bad-name-twice.sayready",
+      "about": "Two files with the same name",
+      "answer": "refused",
+      "reason": "dangerous-name",
+      "file": "package.json"
+    },
+    {
+      "example": "packages/bad-json.sayready",
+      "about": "package.json isn't JSON",
+      "answer": "refused",
+      "reason": "wrong-json",
+      "file": "package.json"
+    },
+    {
+      "example": "packages/bad-not-utf-8.sayready",
+      "about": "package.json isn't UTF-8",
+      "answer": "refused",
+      "reason": "wrong-json",
+      "file": "package.json"
+    },
+    {
+      "example": "packages/bad-no-type.sayready",
+      "about": "Without type",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "type"
+    },
+    {
+      "example": "packages/bad-no-format.sayready",
+      "about": "Without format",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "format"
+    },
+    {
+      "example": "packages/bad-format-zero.sayready",
+      "about": "Format 0",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "format"
+    },
+    {
+      "example": "packages/bad-no-id.sayready",
+      "about": "Without id",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "id"
+    },
+    {
+      "example": "packages/bad-id-letters.sayready",
+      "about": "Another letter in the id",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "id"
+    },
+    {
+      "example": "packages/bad-id-too-long.sayready",
+      "about": "An id of 61 characters",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "id"
+    },
+    {
+      "example": "packages/bad-no-version.sayready",
+      "about": "Without version",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "version"
+    },
+    {
+      "example": "packages/bad-version-zero.sayready",
+      "about": "Version 0",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "version"
+    },
+    {
+      "example": "packages/bad-version-not-whole.sayready",
+      "about": "Version 1.5",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "version"
+    },
+    {
+      "example": "packages/bad-version-text.sayready",
+      "about": "The version is a text",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "version"
+    },
+    {
+      "example": "packages/bad-no-title.sayready",
+      "about": "Without title",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "title"
+    },
+    {
+      "example": "packages/bad-title-blank.sayready",
+      "about": "The title has only a space",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "title"
+    },
+    {
+      "example": "packages/bad-title-too-long.sayready",
+      "about": "A title of 41 characters",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "title"
+    },
+    {
+      "example": "packages/bad-no-parts.sayready",
+      "about": "Without parts",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "parts"
+    },
+    {
+      "example": "packages/bad-parts-empty.sayready",
+      "about": "No part in parts",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "parts"
+    },
+    {
+      "example": "packages/bad-too-many-parts.sayready",
+      "about": "11 parts",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "parts"
+    },
+    {
+      "example": "packages/bad-no-part-id.sayready",
+      "about": "A part without id",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "parts[0].id"
+    },
+    {
+      "example": "packages/bad-part-id-twice.sayready",
+      "about": "Two parts with the same id",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "parts[1].id"
+    },
+    {
+      "example": "packages/bad-no-part-title.sayready",
+      "about": "A part without title",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "parts[0].title"
+    },
+    {
+      "example": "packages/bad-part-title-too-long.sayready",
+      "about": "The title of a part has 41 characters",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "parts[0].title"
+    },
+    {
+      "example": "packages/bad-no-sentences.sayready",
+      "about": "A part without Sentences",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "parts[0].sentences"
+    },
+    {
+      "example": "packages/bad-too-many-words.sayready",
+      "about": "301 words in one part",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "parts[0].sentences"
+    },
+    {
+      "example": "packages/bad-no-sentence-id.sayready",
+      "about": "A Sentence without id",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "parts[0].sentences[1].id"
+    },
+    {
+      "example": "packages/bad-sentence-id-twice.sayready",
+      "about": "The same Sentence id in two parts",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "parts[1].sentences[0].id"
+    },
+    {
+      "example": "packages/bad-no-sentence-text.sayready",
+      "about": "A Sentence without words",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "parts[0].sentences[1].text"
+    },
+    {
+      "example": "packages/bad-sentence-twice.sayready",
+      "about": "The same words twice. Other capitals and marks make no difference",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "parts[0].sentences[1].text"
+    },
+    {
+      "example": "packages/bad-category.sayready",
+      "about": "The category isn't an id",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "category"
+    },
+    {
+      "example": "packages/bad-purpose-too-long.sayready",
+      "about": "A purpose of 101 characters",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "purpose"
+    },
+    {
+      "example": "packages/bad-purpose-two-lines.sayready",
+      "about": "A purpose of two lines",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "purpose"
+    },
+    {
+      "example": "packages/bad-description-too-long.sayready",
+      "about": "A description of 301 characters",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "description"
+    },
+    {
+      "example": "packages/bad-author.sayready",
+      "about": "The author isn't a text",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "author"
+    },
+    {
+      "example": "packages/bad-license.sayready",
+      "about": "The license isn't a text",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "license"
+    },
+    {
+      "example": "packages/bad-too-many-voices.sayready",
+      "about": "11 voices",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "voices"
+    },
+    {
+      "example": "packages/bad-no-voice-id.sayready",
+      "about": "A voice without id",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "voices[0].id"
+    },
+    {
+      "example": "packages/bad-voice-id-twice.sayready",
+      "about": "Two voices with the same id",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "voices[1].id"
+    },
+    {
+      "example": "packages/bad-voice-name-too-long.sayready",
+      "about": "The name of a voice has 31 characters",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "voices[0].name"
+    },
+    {
+      "example": "packages/bad-no-voice-name.sayready",
+      "about": "A voice without name",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "voices[0].name"
+    },
+    {
+      "example": "packages/bad-voice-accent.sayready",
+      "about": "The accent isn't a language tag",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "voices[0].accent"
+    },
+    {
+      "example": "packages/bad-voice-sound.sayready",
+      "about": "A sound that isn't m4a, mp3 or wav",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "package.json",
+      "where": "voices[0].sound"
+    },
+    {
+      "example": "packages/bad-missing-sound.sayready",
+      "about": "A voice without the sound of one Sentence",
+      "answer": "refused",
+      "reason": "missing-file",
+      "file": "voices/emma/s2.m4a"
+    },
+    {
+      "example": "packages/bad-translation-json.sayready",
+      "about": "A translation isn't JSON",
+      "answer": "refused",
+      "reason": "wrong-json",
+      "file": "translations/zh-Hans.json"
+    },
+    {
+      "example": "packages/bad-translation-field.sayready",
+      "about": "The meaning of a Sentence is a number",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "file": "translations/zh-Hans.json",
+      "where": "sentences.s2"
+    }
+  ],
+  "libraries": [
+    {
+      "example": "libraries/good-smallest.json",
+      "about": "Only the required fields",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          }
+        ],
+        "leftOut": []
+      }
+    },
+    {
+      "example": "libraries/good-empty.json",
+      "about": "A library without packages",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [],
+        "leftOut": []
+      }
+    },
+    {
+      "example": "libraries/good-everything.json",
+      "about": "Every field",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [
+          "daily-life"
+        ],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          }
+        ],
+        "leftOut": []
+      }
+    },
+    {
+      "example": "libraries/good-unknown-fields.json",
+      "about": "Fields that nobody knows yet are ignored",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          }
+        ],
+        "leftOut": []
+      }
+    },
+    {
+      "example": "libraries/good-relative-folders.json",
+      "about": "Relative addresses, also in folders",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "b",
+            "url": "https://example.com/library/travel/europe/b-1.sayready"
+          }
+        ],
+        "leftOut": []
+      }
+    },
+    {
+      "example": "libraries/good-relative-after-question-mark.json",
+      "about": "The address of the index has ? and #, which don't belong to its folder",
+      "address": "https://example.com/library/index.json?class=1/2#top",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          }
+        ],
+        "leftOut": []
+      }
+    },
+    {
+      "example": "libraries/good-github.json",
+      "about": "The address of a GitHub release. The server redirects, but only the address that was asked counts",
+      "address": "https://github.com/emma/scenes/releases/latest/download/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://github.com/emma/scenes/releases/latest/download/a-1.sayready"
+          }
+        ],
+        "leftOut": []
+      }
+    },
+    {
+      "example": "libraries/good-full-address.json",
+      "about": "A full address on the same host",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/files/a.zip"
+          }
+        ],
+        "leftOut": []
+      }
+    },
+    {
+      "example": "libraries/good-newer-package.json",
+      "about": "A package with a newer format is shown, but needs a newer app",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "b",
+            "url": "https://example.com/library/b-1.sayready",
+            "needsUpdate": true
+          }
+        ],
+        "leftOut": []
+      }
+    },
+    {
+      "example": "libraries/good-broken-category.json",
+      "about": "A broken category is left out",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [
+          "work"
+        ],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          }
+        ],
+        "leftOut": []
+      }
+    },
+    {
+      "example": "libraries/good-no-checksum.json",
+      "about": "Only the official library needs checksums",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          }
+        ],
+        "leftOut": []
+      }
+    },
+    {
+      "example": "libraries/official-no-checksum.json",
+      "about": "In the official library, an entry without a checksum is left out",
+      "address": "https://example.com/library/index.json",
+      "official": true,
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "sha256"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-no-id.json",
+      "about": "An entry without id",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "id"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-id-twice.json",
+      "about": "The same id again. The first one counts",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "id"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-no-version.json",
+      "about": "An entry without version",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "version"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-no-format.json",
+      "about": "An entry without format",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "format"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-no-title.json",
+      "about": "An entry without title",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "title"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-title-too-long.json",
+      "about": "A title of 41 characters",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "title"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-no-size.json",
+      "about": "An entry without size",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "size"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-checksum.json",
+      "about": "The checksum isn't 64 characters of lower-case hex",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "sha256"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-too-many-first-sentences.json",
+      "about": "Four first Sentences",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "firstSentences"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-no-url.json",
+      "about": "An entry without address",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "url"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-url-parent.json",
+      "about": "A path with ..",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "url"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-url-parent-hidden.json",
+      "about": "A path with .. written as %2e%2e",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "url"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-url-absolute-path.json",
+      "about": "A path that begins with /",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "url"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-url-two-slashes.json",
+      "about": "Another host without https:",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "url"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-url-backslash.json",
+      "about": "A path with \\",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "url"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-url-other-host.json",
+      "about": "A full address on another host",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "url"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-url-host-as-user.json",
+      "about": "Another host that looks like the right one",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "url"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/entry-url-http.json",
+      "about": "A full address without HTTPS",
+      "address": "https://example.com/library/index.json",
+      "answer": "ok",
+      "library": {
+        "name": "My class",
+        "categories": [],
+        "packages": [
+          {
+            "id": "a",
+            "url": "https://example.com/library/a-1.sayready"
+          },
+          {
+            "id": "c",
+            "url": "https://example.com/library/c-1.sayready"
+          }
+        ],
+        "leftOut": [
+          {
+            "entry": 1,
+            "where": "url"
+          }
+        ]
+      }
+    },
+    {
+      "example": "libraries/bad-json.json",
+      "about": "Not JSON",
+      "address": "https://example.com/library/index.json",
+      "answer": "refused",
+      "reason": "wrong-json"
+    },
+    {
+      "example": "libraries/bad-type.json",
+      "about": "The type is another one",
+      "address": "https://example.com/library/index.json",
+      "answer": "refused",
+      "reason": "not-a-library",
+      "where": "type"
+    },
+    {
+      "example": "libraries/bad-no-type.json",
+      "about": "Without type",
+      "address": "https://example.com/library/index.json",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "where": "type"
+    },
+    {
+      "example": "libraries/bad-no-format.json",
+      "about": "Without format",
+      "address": "https://example.com/library/index.json",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "where": "format"
+    },
+    {
+      "example": "libraries/bad-newer-format.json",
+      "about": "Format 2",
+      "address": "https://example.com/library/index.json",
+      "answer": "refused",
+      "reason": "newer-format",
+      "where": "format"
+    },
+    {
+      "example": "libraries/bad-no-name.json",
+      "about": "Without name",
+      "address": "https://example.com/library/index.json",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "where": "name"
+    },
+    {
+      "example": "libraries/bad-no-packages.json",
+      "about": "Without packages",
+      "address": "https://example.com/library/index.json",
+      "answer": "refused",
+      "reason": "wrong-field",
+      "where": "packages"
+    },
+    {
+      "example": "libraries/bad-too-large.json",
+      "about": "More than 5 MB",
+      "address": "https://example.com/library/index.json",
+      "answer": "refused",
+      "reason": "too-large"
+    }
+  ]
+}

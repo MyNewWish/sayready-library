@@ -1,0 +1,89 @@
+{
+  "type": "sayready-package",
+  "format": 1,
+  "id": "ford-taking-the-oath",
+  "version": 1,
+  "level": "intermediate",
+  "category": "speeches",
+  "title": "Ford: Straight talk among friends",
+  "purpose": "Sound honest and modest with excerpts from the first speech as president, 1974",
+  "description": "Gerald Ford, president, famous speech, 1974, oath of office, Watergate, Nixon, long national nightmare, honesty, trust",
+  "author": "Gerald R. Ford",
+  "license": "Public domain",
+  "parts": [
+    {
+      "id": "a-little-straight-talk",
+      "title": "A little straight talk",
+      "sentences": [
+        {
+          "id": "s1",
+          "text": "This is an hour of history that troubles our minds and hurts our hearts."
+        },
+        {
+          "id": "s2",
+          "text": "Not an inaugural address, not a fireside chat, not a campaign speech."
+        },
+        {
+          "id": "s3",
+          "text": "Just a little straight talk among friends."
+        },
+        {
+          "id": "s4",
+          "text": "And I intend it to be the first of many."
+        }
+      ]
+    },
+    {
+      "id": "president-of-all",
+      "title": "President of all the people",
+      "sentences": [
+        {
+          "id": "s5",
+          "text": "I have not sought this enormous responsibility, but I will not shirk it."
+        },
+        {
+          "id": "s6",
+          "text": "Those who nominated and confirmed me as Vice President were my friends and are my friends."
+        },
+        {
+          "id": "s7",
+          "text": "We cannot stand still or slip backwards."
+        },
+        {
+          "id": "s8",
+          "text": "We must go forward now together."
+        }
+      ]
+    },
+    {
+      "id": "truth-is-the-glue",
+      "title": "Truth is the glue",
+      "sentences": [
+        {
+          "id": "s9",
+          "text": "I believe that truth is the glue that holds government together."
+        },
+        {
+          "id": "s10",
+          "text": "That bond, though strained, is unbroken at home and abroad."
+        },
+        {
+          "id": "s11",
+          "text": "My fellow Americans, our long national nightmare is over."
+        },
+        {
+          "id": "s12",
+          "text": "Our Constitution works; our great Republic is a government of laws and not of men."
+        },
+        {
+          "id": "s13",
+          "text": "Here the people rule."
+        },
+        {
+          "id": "s14",
+          "text": "God helping me, I will not let you down."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+import { execFile } from 'node:child_process'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { basename, join } from 'node:path'
+import { promisify } from 'node:util'
+
+/** Where releases are: on GitHub, or in a folder on this computer. */
+export type Place = {
+  /** The folder with the files of the latest release and its number, or null only if there surely is none. */
+  latest(): Promise<{ number: number, folder: string } | null>
+  /** Makes release [number], which nobody can see yet. */
+  draft(number: number): Promise<string>
+  upload(draft: string, files: string[]): Promise<void>
+  /** The sizes of the files that have arrived. */
+  uploaded(draft: string): Promise<Map<string, number>>
+  /** Makes the draft the latest release. */
+  publish(draft: string): Promise<void>
+  discard(draft: string): Promise<void>
+}
+
+/** `github:<owner>/<repository>`, or a folder. */
+export const placeOf = (name: string): Place => name.startsWith('github:') ? gitHubPlace(name.slice('github:'.length)) : folderPlace(name)
+
+export function folderPlace(folder: string): Place {
+  return {
+    async latest() {
+      const numbers = existsSync(folder) ? readdirSync(folder).flatMap(name => /^release-(\d+)$/.exec(name)?.[1] ?? []).map(Number) : []
+      const number = Math.max(0, ...numbers)
+      return number === 0 ? null : { number, folder: join(folder, `release-${number}`) }
+    },
+    async draft(number) {
+      const draft = join(folder, `draft-${number}`)
+      rmSync(draft, { recursive: true, force: true }) // from a run that was stopped
+      mkdirSync(draft, { recursive: true })
+      return draft
+    },
+    async upload(draft, files) { for (const file of files) copyFileSync(file, join(draft, basename(file))) },
+    async uploaded(draft) { return new Map(readdirSync(draft).map(name => [name, statSync(join(draft, name)).size])) },
+    async publish(draft) { renameSync(draft, join(folder, basename(draft).replace('draft', 'release'))) },
+    async discard(draft) { rmSync(draft, { recursive: true, force: true }) },
+  }
+}
+
+type Run = (args: string[]) => Promise<string>
+const gh: Run = async args => (await promisify(execFile)('gh', args, { maxBuffer: 50_000_000 })).stdout
+
+/** The releases of a GitHub repository, through GitHub's own program `gh`. */
+export function gitHubPlace(repository: string, run: Run = gh): Place {
+  const inRepository = ['--repo', repository]
+  return {
+    async latest() {
+      await run(['api', `repos/${repository}`]) // so that "not found" below can only mean the release
+      let tag: string
+      try {
+        tag = (await run(['api', `repos/${repository}/releases/latest`, '--jq', '.tag_name'])).trim()
+      } catch (error) {
+        if (/HTTP 404/.test(String((error as { stderr?: string }).stderr))) return null
+        throw error
+      }
+      const number = Number(/^library-(\d+)$/.exec(tag)?.[1])
+      if (!number) throw new Error(`The latest release of ${repository} is "${tag}", but only this program may make releases there`)
+      const folder = mkdtempSync(join(tmpdir(), 'library-last-'))
+      await run(['release', 'download', tag, ...inRepository, '--dir', folder])
+      return { number, folder }
+    },
+    async draft(number) {
+      const tag = `library-${number}`
+      const existing = JSON.parse(await run(['release', 'list', ...inRepository, '--limit', '100', '--json', 'tagName,isDraft'])) as { tagName: string, isDraft: boolean }[]
+      for (const { tagName, isDraft } of existing) if (tagName === tag && isDraft) await run(['release', 'delete', tag, ...inRepository, '--yes']) // from a run that was stopped
+      const commit = process.env['GITHUB_SHA']
+      await run(['release', 'create', tag, ...inRepository, '--draft', '--title', `Library ${number}`, '--notes', 'All Scenes and their index.', ...(commit ? ['--target', commit] : [])])
+      return tag
+    },
+    async upload(draft, files) {
+      for (let i = 0; i < files.length; i += 50) await run(['release', 'upload', draft, ...inRepository, ...files.slice(i, i + 50)])
+    },
+    async uploaded(draft) {
+      const { assets } = JSON.parse(await run(['release', 'view', draft, ...inRepository, '--json', 'assets'])) as { assets: { name: string, size: number }[] }
+      return new Map(assets.map(({ name, size }) => [name, size]))
+    },
+    async publish(draft) { await run(['release', 'edit', draft, ...inRepository, '--draft=false', '--latest']) },
+    async discard(draft) { await run(['release', 'delete', draft, ...inRepository, '--yes']) },
+  }
+}

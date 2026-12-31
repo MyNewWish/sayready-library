@@ -1,0 +1,93 @@
+{
+  "type": "sayready-package",
+  "format": 1,
+  "id": "reagan-tear-down-this-wall",
+  "version": 1,
+  "level": "intermediate",
+  "category": "speeches",
+  "title": "Reagan: Tear down this wall",
+  "purpose": "Practice stress and strong endings with excerpts from a speech in Berlin, 1987",
+  "description": "Ronald Reagan, president, famous speech, 1987, Berlin Wall, Brandenburg Gate, Gorbachev, Germany, Cold War, freedom",
+  "author": "Ronald Reagan",
+  "license": "Public domain",
+  "parts": [
+    {
+      "id": "a-message-of-hope",
+      "title": "A message of hope",
+      "sentences": [
+        {
+          "id": "s1",
+          "text": "And today I, myself, make my second visit to your city."
+        },
+        {
+          "id": "s2",
+          "text": "Behind me stands a wall that encircles the free sectors of this city."
+        },
+        {
+          "id": "s3",
+          "text": "Every man is a Berliner, forced to look upon a scar."
+        },
+        {
+          "id": "s4",
+          "text": "Yet I do not come here to lament."
+        },
+        {
+          "id": "s5",
+          "text": "For I find in Berlin a message of hope, even in the shadow of this wall."
+        }
+      ]
+    },
+    {
+      "id": "open-this-gate",
+      "title": "Open this gate",
+      "sentences": [
+        {
+          "id": "s6",
+          "text": "We welcome change and openness."
+        },
+        {
+          "id": "s7",
+          "text": "For we believe that freedom and security go together."
+        },
+        {
+          "id": "s8",
+          "text": "There is one sign the Soviets can make that would be unmistakable."
+        },
+        {
+          "id": "s9",
+          "text": "Come here to this gate!"
+        },
+        {
+          "id": "s10",
+          "text": "Mr. Gorbachev, open this gate!"
+        },
+        {
+          "id": "s11",
+          "text": "Mr. Gorbachev, tear down this wall!"
+        }
+      ]
+    },
+    {
+      "id": "this-wall-will-fall",
+      "title": "This wall will fall",
+      "sentences": [
+        {
+          "id": "s12",
+          "text": "Today thus represents a moment of hope."
+        },
+        {
+          "id": "s13",
+          "text": "Yes, across Europe, this wall will fall."
+        },
+        {
+          "id": "s14",
+          "text": "For it cannot withstand faith; it cannot withstand truth."
+        },
+        {
+          "id": "s15",
+          "text": "The wall cannot withstand freedom."
+        }
+      ]
+    }
+  ]
+}

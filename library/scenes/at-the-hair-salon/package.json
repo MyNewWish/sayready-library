@@ -1,0 +1,105 @@
+{
+  "type": "sayready-package",
+  "format": 1,
+  "id": "at-the-hair-salon",
+  "version": 1,
+  "level": "beginner",
+  "category": "daily-life",
+  "title": "At the hair salon",
+  "purpose": "Explain the haircut you want, and fix it if it goes wrong",
+  "description": "Haircut, hairdresser, barber, stylist, appointment, trim, shorter, color, bangs, tip",
+  "author": "MyNewWish",
+  "license": "CC BY-SA 4.0",
+  "parts": [
+    {
+      "id": "make-an-appointment",
+      "title": "Make an appointment",
+      "sentences": [
+        {
+          "id": "s1",
+          "text": "Hi, I'd like to make an appointment for a haircut."
+        },
+        {
+          "id": "s2",
+          "text": "Do you have anything free on Saturday morning?"
+        },
+        {
+          "id": "s3",
+          "text": "Half past ten works well for me."
+        },
+        {
+          "id": "s4",
+          "text": "I've never been to your salon before."
+        },
+        {
+          "id": "s5",
+          "text": "How much is a cut without coloring?"
+        },
+        {
+          "id": "s6",
+          "text": "Great, see you on Saturday."
+        }
+      ]
+    },
+    {
+      "id": "say-what-you-want",
+      "title": "Say what you want",
+      "sentences": [
+        {
+          "id": "s7",
+          "text": "I'd like it shorter, but not too short."
+        },
+        {
+          "id": "s8",
+          "text": "Please take off about an inch at the back."
+        },
+        {
+          "id": "s9",
+          "text": "I have a photo here of what I'm thinking of."
+        },
+        {
+          "id": "s10",
+          "text": "Do you think that would suit my hair?"
+        },
+        {
+          "id": "s11",
+          "text": "I don't have much time in the morning, so it should be easy to style."
+        },
+        {
+          "id": "s12",
+          "text": "Please leave the front as it is."
+        }
+      ]
+    },
+    {
+      "id": "look-in-the-mirror",
+      "title": "Look in the mirror",
+      "sentences": [
+        {
+          "id": "s13",
+          "text": "It looks really nice from the front."
+        },
+        {
+          "id": "s14",
+          "text": "Could you show me the back, please?"
+        },
+        {
+          "id": "s15",
+          "text": "The left side seems a little longer than the right."
+        },
+        {
+          "id": "s16",
+          "text": "Would you mind taking a bit more off there?"
+        },
+        {
+          "id": "s17",
+          "text": "Now it's perfect, thank you so much."
+        },
+        {
+          "id": "s18",
+          "text": "Can I book the next appointment with you right away?"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "type": "sayready-package",
+  "format": 1,
+  "id": "johnson-we-shall-overcome",
+  "version": 1,
+  "level": "advanced",
+  "category": "speeches",
+  "title": "Johnson: We shall overcome",
+  "purpose": "Speak with conviction in excerpts from a speech of 1965 about the right to vote",
+  "description": "Lyndon B. Johnson, LBJ, president, famous speech, Congress, 1965, civil rights, right to vote, Selma, equality, justice",
+  "author": "Lyndon B. Johnson",
+  "license": "Public domain",
+  "parts": [
+    {
+      "id": "a-turning-point",
+      "title": "A turning point",
+      "sentences": [
+        {
+          "id": "s1",
+          "text": "I speak tonight for the dignity of man and the destiny of democracy."
+        },
+        {
+          "id": "s2",
+          "text": "There is no cause for pride in what has happened in Selma."
+        },
+        {
+          "id": "s3",
+          "text": "But there is cause for hope and for faith in our democracy in what is happening here tonight."
+        },
+        {
+          "id": "s4",
+          "text": "There is only an American problem."
+        },
+        {
+          "id": "s5",
+          "text": "And we are met here tonight as Americans."
+        }
+      ]
+    },
+    {
+      "id": "the-right-to-vote",
+      "title": "The right to vote",
+      "sentences": [
+        {
+          "id": "s6",
+          "text": "The most basic right of all was the right to choose your own leaders."
+        },
+        {
+          "id": "s7",
+          "text": "Many of the issues of civil rights are very complex and most difficult."
+        },
+        {
+          "id": "s8",
+          "text": "But about this there can and should be no argument."
+        },
+        {
+          "id": "s9",
+          "text": "Every American citizen must have an equal right to vote."
+        },
+        {
+          "id": "s10",
+          "text": "There is no reason which can excuse the denial of that right."
+        }
+      ]
+    },
+    {
+      "id": "the-time-is-now",
+      "title": "The time is now",
+      "sentences": [
+        {
+          "id": "s11",
+          "text": "This time, on this issue, there must be no delay, no hesitation and no compromise with our purpose."
+        },
+        {
+          "id": "s12",
+          "text": "We have already waited a hundred years and more, and the time for waiting is gone."
+        },
+        {
+          "id": "s13",
+          "text": "But even if we pass this bill, the battle will not be over."
+        },
+        {
+          "id": "s14",
+          "text": "Their cause must be our cause too."
+        },
+        {
+          "id": "s15",
+          "text": "And we shall overcome."
+        },
+        {
+          "id": "s16",
+          "text": "The time of justice has now come."
+        }
+      ]
+    }
+  ]
+}

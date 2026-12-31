@@ -1,0 +1,85 @@
+{
+  "type": "sayready-package",
+  "format": 1,
+  "id": "eisenhower-chance-for-peace",
+  "version": 1,
+  "level": "advanced",
+  "category": "speeches",
+  "title": "Eisenhower: The Chance for Peace",
+  "purpose": "Practice numbers and strong contrasts with excerpts from a speech of 1953",
+  "description": "Dwight D. Eisenhower, president, famous speech, 1953, Cold War, peace, weapons, cost of war, schools, hospitals, numbers",
+  "author": "Dwight D. Eisenhower",
+  "license": "Public domain",
+  "parts": [
+    {
+      "id": "one-question",
+      "title": "One question above all others",
+      "sentences": [
+        {
+          "id": "s1",
+          "text": "In this spring of 1953 the free world weighs one question above all others."
+        },
+        {
+          "id": "s2",
+          "text": "Today the hope of free men remains stubborn and brave, but it is sternly disciplined by experience."
+        },
+        {
+          "id": "s3",
+          "text": "No nation's security and well-being can be lastingly achieved in isolation but only in effective cooperation with fellow-nations."
+        }
+      ]
+    },
+    {
+      "id": "what-weapons-cost",
+      "title": "What weapons cost",
+      "sentences": [
+        {
+          "id": "s4",
+          "text": "This world in arms is not spending money alone."
+        },
+        {
+          "id": "s5",
+          "text": "It is spending the sweat of its laborers, the genius of its scientists, the hopes of its children."
+        },
+        {
+          "id": "s6",
+          "text": "The cost of one modern heavy bomber is this: a modern brick school in more than 30 cities."
+        },
+        {
+          "id": "s7",
+          "text": "It is two fine, fully equipped hospitals."
+        },
+        {
+          "id": "s8",
+          "text": "It is some 50 miles of concrete highway."
+        },
+        {
+          "id": "s9",
+          "text": "We pay for a single fighter with a half million bushels of wheat."
+        }
+      ]
+    },
+    {
+      "id": "another-way",
+      "title": "Another way to live",
+      "sentences": [
+        {
+          "id": "s10",
+          "text": "This is not a way of life at all, in any true sense."
+        },
+        {
+          "id": "s11",
+          "text": "Under the cloud of threatening war, it is humanity hanging from a cross of iron."
+        },
+        {
+          "id": "s12",
+          "text": "This is one of those times in the affairs of nations when the gravest choices must be made."
+        },
+        {
+          "id": "s13",
+          "text": "Is there no other way the world may live?"
+        }
+      ]
+    }
+  ]
+}
