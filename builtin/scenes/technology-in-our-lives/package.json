@@ -1,0 +1,105 @@
+{
+  "type": "sayready-package",
+  "format": 1,
+  "id": "technology-in-our-lives",
+  "version": 1,
+  "level": "advanced",
+  "category": "study",
+  "title": "Technology in our lives",
+  "purpose": "Weigh the good and the bad, and defend your opinion",
+  "description": "Phones, social media, internet, privacy, artificial intelligence, debate, opinion, exam",
+  "author": "MyNewWish",
+  "license": "CC BY-SA 4.0",
+  "parts": [
+    {
+      "id": "weigh-both-sides",
+      "title": "Weigh both sides",
+      "sentences": [
+        {
+          "id": "s1",
+          "text": "Technology has undoubtedly made it easier to stay in touch."
+        },
+        {
+          "id": "s2",
+          "text": "Having said that, many people feel lonelier than ever."
+        },
+        {
+          "id": "s3",
+          "text": "We tend to underestimate how much our devices distract us."
+        },
+        {
+          "id": "s4",
+          "text": "On the other hand, they give us access to knowledge that used to be out of reach."
+        },
+        {
+          "id": "s5",
+          "text": "It's not the tools themselves that matter, but how we use them."
+        },
+        {
+          "id": "s6",
+          "text": "Most of us accept the terms without ever reading them."
+        }
+      ]
+    },
+    {
+      "id": "defend-your-opinion",
+      "title": "Defend your opinion",
+      "sentences": [
+        {
+          "id": "s7",
+          "text": "I would argue that privacy is worth a little inconvenience."
+        },
+        {
+          "id": "s8",
+          "text": "Critics often claim that machines will replace us altogether."
+        },
+        {
+          "id": "s9",
+          "text": "There is some truth in that, but it overlooks what people do best."
+        },
+        {
+          "id": "s10",
+          "text": "Similar fears were expressed when the first computers appeared."
+        },
+        {
+          "id": "s11",
+          "text": "What we need is not less progress, but more responsibility."
+        },
+        {
+          "id": "s12",
+          "text": "Ultimately, the choice of when to switch off is ours."
+        }
+      ]
+    }
+  ],
+  "voices": [
+    {
+      "id": "kokoro-af-heart",
+      "name": "Heart",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-af-alloy",
+      "name": "Alloy",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-am-echo",
+      "name": "Echo",
+      "accent": "en-US",
+      "gender": "male",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-am-adam",
+      "name": "Adam",
+      "accent": "en-US",
+      "gender": "male",
+      "sound": "m4a"
+    }
+  ]
+}

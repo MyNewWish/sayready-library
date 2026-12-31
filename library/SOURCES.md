@@ -18,8 +18,4 @@ The words are exactly those of the source, and in its order. A long sentence is 
 
 ## Voices
 
-These are computer voices, not recordings of people. Each file is made from the words of its Sentence.
-
-| Scene | Voices | Made with |
-|---|---|---|
-| `everyday-basics` | American: Heart (`af_heart`), Bella (`af_bella`), Sarah (`af_sarah`), Liam (`am_liam`). British: Emma (`bf_emma`), Isabella (`bf_isabella`), Lily (`bf_lily`), George (`bm_george`), Daniel (`bm_daniel`) | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), Apache License 2.0 |
+[`voices.json`](voices.json) names the model, license and source of every voice. The voices whose `model` is given there are computer voices, not recordings of people.

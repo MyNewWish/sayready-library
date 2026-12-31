@@ -1,24 +1,31 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { basename, join } from 'node:path'
-import { Fields, isId, LEVELS, parseJson, wordsIn } from './fields.ts'
+import { join } from 'node:path'
+import { Fields, GENDERS, isId, LEVELS, parseJson, wordsIn } from './fields.ts'
 import { Refused, type Problem } from './problems.ts'
-import { readCategory, type Category } from './read-library.ts'
-import { readPackageFiles, type ScenePackage } from './read-package.ts'
-import type { LastRelease } from './release.ts'
-import { problemOfSound } from './sound.ts'
+import { readCategory, type Category, type LibraryFile } from './read-library.ts'
+import { readPackageFiles, type ScenePackage, type Voice } from './read-package.ts'
+import { sha256, type LastRelease } from './release.ts'
+import { problemOfSound, readSound } from './sound.ts'
+import { writeZip } from './zip.ts'
 
 export type CheckedPackage = {
   scene: ScenePackage
+  withoutVoice: Variant
+  /** The same Scene with one voice, by the voice's id. */
+  withVoice: Map<string, Variant>
+}
+type Variant = {
   /** Ready to be packed, so the same on every computer. */
   files: Map<string, Buffer>
-  /** The name of the file in the last release that has the same content. */
-  unchanged?: string
+  size: number
+  sha256: string
+  /** The same file in the last release or an older one. */
+  published?: LibraryFile
 }
-export type CheckedLibrary = { name: string, categories: Category[], removed: string[], packages: CheckedPackage[], errors: string[], warnings: string[] }
+/** A voice in voices.json. Users don't see the model, but its name for the voice and the license are needed to make sounds. */
+export type KnownVoice = { id: string, name: string, accent: string, gender: string, preview: Buffer, published?: LibraryFile }
+export type CheckedLibrary = { name: string, categories: Category[], removed: string[], voices: KnownVoice[], packages: CheckedPackage[], errors: string[], warnings: string[] }
 
-/** A GitHub release has at most 1,000 files. Two of them are index.json and removed.json. */
-const MOST_PACKAGES = 998
-const MANY_PACKAGES = 800
 const IGNORED = ['.DS_Store', 'Thumbs.db', 'desktop.ini']
 const REQUIRED = ['purpose', 'description', 'author', 'license'] as const
 
@@ -51,6 +58,7 @@ export function checkLibrary(folder: string, last: LastRelease | null): CheckedL
     return String(value)
   })
 
+  const known = readVoices(folder, readFields('voices.json'), error)
   const packages: CheckedPackage[] = []
   const scenes = join(folder, 'scenes')
   const ids = existsSync(scenes) ? readdirSync(scenes).filter(id => !IGNORED.includes(id)).sort() : []
@@ -63,6 +71,12 @@ export function checkLibrary(folder: string, last: LastRelease | null): CheckedL
     if (read.answer === 'refused') read.problems.forEach(problem => error(at, { ...problem, file: problem.file ?? 'package.json' }))
     const { package: found, files: used } = read.answer === 'ok' ? read : read.read ?? { package: null, files }
     officialProblems(id, files, found, categories).forEach(problem => error(at, problem))
+    found?.voices.forEach((voice, i) => {
+      const same = known.find(other => other.id === voice.id)
+      const where = `voices[${i}]`
+      if (voice.id && !same) error(at, { file: 'package.json', where: `${where}.id`, message: `"${voice.id}" is not in voices.json` })
+      for (const field of ['name', 'accent', 'gender'] as const) if (same && voice[field] !== same[field]) error(at, { file: 'package.json', where: `${where}.${field}`, message: `it must be "${same[field]}", as in voices.json` })
+    })
     for (const file of files.keys()) if (!used.has(file)) error(at, { file, message: 'the format has no such file, so look at its name and folder' })
     if (read.answer === 'refused') continue
     const scene = read.package
@@ -75,20 +89,76 @@ export function checkLibrary(folder: string, last: LastRelease | null): CheckedL
       if (missing.length > 0 && Object.keys(words.sentences).length > 0) warnings.push(`${at}/translations/${language}.json: ${missing.length} Sentences have no meaning yet: ${missing.map(s => s.id).join(', ')}`)
     }
 
-    const ready = readyToPack(read.files)
-    const before = last?.packages.get(id)
-    const isSame = before !== undefined && haveSameContent(ready, readyToPack(before.content))
-    if (before && !isSame && scene.version <= before.version) error(at, {
-      file: 'package.json', where: 'version', message: `the package changed after version ${before.version} was published, so it needs version ${before.version + 1} or higher`,
+    const before = last?.library.packages.find(entry => entry.id === id)
+    const variant = (voice: Voice | null, published: LibraryFile | undefined): Variant => {
+      const files = readyToPack(onlyVoice(read.files, voice))
+      const packed = writeZip(files)
+      const about = { size: packed.length, sha256: sha256(packed) }
+      return { files, ...about, ...(published?.sha256 === about.sha256 ? { published } : {}) }
+    }
+    const withoutVoice = variant(null, before)
+    const withVoice = new Map(scene.voices.map(voice => [voice.id, variant(voice, before?.voices.find(other => other.id === voice.id))]))
+    // a new voice changes nothing for those who have the Scene, so it needs no higher version
+    const changed = !before ? [] : [
+      ...(withoutVoice.published ? [] : ['the text']),
+      ...before.voices.filter(voice => !withVoice.get(voice.id)?.published).map(voice => `voice "${voice.id}"`),
+    ]
+    if (before && scene.version <= before.version && (changed.length > 0 || scene.version < before.version)) error(at, {
+      file: 'package.json', where: 'version', message: `${changed.join(' and ') || 'the package'} changed after version ${before.version} was published, so it needs version ${before.version + 1} or higher`,
     })
-    packages.push({ scene, files: ready, ...(isSame ? { unchanged: before.name } : {}) })
+    packages.push({ scene, withoutVoice, withVoice })
   }
 
-  for (const id of last?.packages.keys() ?? []) if (!ids.includes(id) && !removed.includes(id)) error('removed.json', { message: `"${id}" was published and its folder is gone, so its id must be here` })
+  for (const { id } of last?.library.packages ?? []) if (!ids.includes(id) && !removed.includes(id)) error('removed.json', { message: `"${id}" was published and its folder is gone, so its id must be here` })
   for (const id of last?.removed ?? []) if (!removed.includes(id)) error('removed.json', { message: `"${id}" was here in the last release and must stay` })
-  if (ids.length > MOST_PACKAGES) errors.push(`${basename(folder)}: ${ids.length} Scenes don't fit, because a GitHub release has at most 1,000 files`)
-  else if (ids.length >= MANY_PACKAGES) warnings.push(`there are ${ids.length} Scenes, and at most ${MOST_PACKAGES} fit, because a GitHub release has at most 1,000 files`)
-  return { name, categories, removed, packages, errors, warnings }
+  const voices = known.filter(({ id }) => packages.some(checked => checked.withVoice.has(id))).map(voice => {
+    const published = last?.library.voices.find(other => other.id === voice.id)?.preview
+    return published?.sha256 === sha256(voice.preview) ? { ...voice, published } : voice
+  })
+  return { name, categories, removed, voices, packages, errors, warnings }
+}
+
+/** Reads voices.json and the previews next to it. */
+function readVoices(folder: string, fields: Fields, error: (file: string, problem: Omit<Problem, 'reason'>) => void): KnownVoice[] {
+  const wrong = (where: string, message: string) => error('voices.json', { where, message })
+  const seen: { id: string, shown: string }[] = []
+  const voices = fields.list('voices', { required: true }, (value, path): KnownVoice => {
+    const voice = fields.inside(value, path)
+    const id = voice.id('id') ?? ''
+    const name = voice.text('name', { required: true, most: 30 }) ?? ''
+    const accent = voice.language('accent') ?? ''
+    const gender = voice.oneOf('gender', GENDERS) ?? ''
+    const model = voice.text('model', { required: true })
+    const own = voice.text('voice', { required: true })
+    if (!accent) wrong(`${path}.accent`, 'it must be a language tag, such as en-US')
+    if (!gender) wrong(`${path}.gender`, `it must be ${GENDERS.join(' or ')}`)
+    for (const field of ['license', 'source']) voice.text(field, { required: true })
+    // so that two kinds of one voice, such as cori-high and cori-medium, can't be confused
+    const wanted = `${model}-${own}`.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    if (id && model && own && id !== wanted) wrong(`${path}.id`, `it must be made from model and voice: "${wanted}"`)
+    const shown = `${name}, ${accent}`
+    if (seen.some(other => other.id === id)) wrong(`${path}.id`, `"${id}" is already used`)
+    if (seen.some(other => other.shown === shown)) wrong(`${path}.name`, `users can't tell it from another voice with the name "${shown}"`)
+    seen.push({ id, shown })
+    const file = `voices/${id}.m4a`
+    if (id && !existsSync(join(folder, file))) error(file, { message: 'the preview of this voice is missing' })
+    const preview = id && existsSync(join(folder, file)) ? readFileSync(join(folder, file)) : Buffer.alloc(0)
+    const problem = preview.length > 0 ? problemOfSound(preview) : null
+    if (problem) error(file, { message: problem })
+    return { id, name, accent, gender, preview }
+  })
+  const previews = existsSync(join(folder, 'voices')) ? readdirSync(join(folder, 'voices')) : []
+  for (const file of previews) if (!IGNORED.includes(file) && !voices.some(voice => `${voice.id}.m4a` === file)) error(`voices/${file}`, { message: 'no voice in voices.json has this preview' })
+  return voices
+}
+
+/** The files of a package with only [voice], or without any. */
+function onlyVoice(files: Map<string, Buffer>, voice: Voice | null): Map<string, Buffer> {
+  const { voices, ...rest } = parseJson(files.get('package.json')!) as { voices?: { id: string }[] }
+  const scene = voice ? { ...rest, voices: voices!.filter(other => other.id === voice.id) } : rest
+  return new Map([...files]
+    .filter(([name]) => !name.startsWith('voices/') || (voice && name.startsWith(`voices/${voice.id}.`)))
+    .map(([name, data]) => [name, name === 'package.json' ? Buffer.from(JSON.stringify(scene)) : data]))
 }
 
 /** The rules that only the official library has. Also looks at a package with other mistakes, as far as it can be read. */
@@ -102,7 +172,7 @@ function officialProblems(folder: string, files: Map<string, Buffer>, scene: Sce
     return [] // already said
   }
   const isGiven = (name: string) => { const value = fields.raw(name); return value !== undefined && !(typeof value === 'string' && value.trim() === '') }
-  if (!fields.level()) wrong('level', `it must be ${LEVELS.join(', ')}`)
+  if (!fields.oneOf('level', LEVELS)) wrong('level', `it must be ${LEVELS.join(', ')}`)
   for (const name of REQUIRED) if (!isGiven(name)) wrong(name, 'the official library needs it')
   const category = fields.raw('category')
   if (!isGiven('category')) wrong('category', 'the official library needs it')
@@ -135,12 +205,12 @@ function officialProblems(folder: string, files: Map<string, Buffer>, scene: Sce
   }
   scene.voices.forEach((voice, i) => {
     if (voice.sound && voice.sound !== 'm4a') return wrong(`voices[${i}].sound`, 'the official library only uses m4a')
-    for (const id of sentenceIds) {
-      const file = `voices/${voice.id}/${id}.m4a`
-      const sound = files.get(file)
-      const message = sound && problemOfSound(sound)
-      if (message) problems.push({ file, message })
-    }
+    const file = `voices/${voice.id}.m4a`
+    const sound = files.get(file)
+    if (!sound) return
+    const length = readSound(sound)
+    if (typeof length === 'string') return void problems.push({ file, message: length })
+    for (const [id, [, end]] of Object.entries(voice.times)) if (end > length) wrong(id, `it ends after ${end} ms, but the sound is only ${Math.floor(length)} ms long`, `voices/${voice.id}.json`)
   })
   return problems
 }
@@ -174,6 +244,3 @@ function readyToPack(files: Map<string, Buffer>): Map<string, Buffer> {
     return [name, name.endsWith('.json') ? Buffer.from(JSON.stringify(parseJson(data), null, 2) + '\n') : data]
   }))
 }
-
-const haveSameContent = (a: Map<string, Buffer>, b: Map<string, Buffer>) =>
-  a.size === b.size && [...a].every(([name, data]) => b.get(name)?.equals(data))

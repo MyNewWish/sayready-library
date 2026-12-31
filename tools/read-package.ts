@@ -1,10 +1,12 @@
-import { Fields, isLanguage, parseJson, sameWords, wordsIn } from './fields.ts'
+import { Fields, GENDERS, isLanguage, LEVELS, parseJson, sameWords, wordsIn } from './fields.ts'
 import { orRefused, Refused, type Problem } from './problems.ts'
 import { readZip } from './zip.ts'
 
 export type Sentence = { id: string, text: string }
 export type Part = { id: string, title: string, sentences: Sentence[] }
-export type Voice = { id: string, name: string, accent?: string, sound: string }
+export type Voice = { id: string, name: string, accent?: string, gender?: string, sound: string, times: Times }
+/** When each Sentence starts and ends in the sound of a voice, in milliseconds. */
+export type Times = Record<string, [number, number]>
 export type Translation = { title?: string, purpose?: string, description?: string, parts: Record<string, string>, sentences: Record<string, string> }
 export type ScenePackage = {
   id: string, version: number, title: string, parts: Part[], voices: Voice[], translations: Record<string, Translation>
@@ -18,6 +20,7 @@ export type PackageAnswer =
 
 const SOUNDS = ['m4a', 'mp3', 'wav']
 const MOST_WORDS_IN_PART = 300
+export const MOST_VOICES = 30
 
 /** Reads a zipped Scene package. */
 export const readPackage = (zip: Buffer): PackageAnswer => orRefused(() => readPackageFiles(withoutFolder(readZip(zip))))
@@ -33,6 +36,16 @@ export function readPackageFiles(files: Map<string, Buffer>): PackageAnswer {
       return new Fields(parseJson(bytes, file), '', problem => problems.push({ ...problem, file }))
     }
 
+    /** Goes on after a file that can't be read, so that the others are looked at too. */
+    const attempt = (step: () => void) => {
+      try {
+        step()
+      } catch (error) {
+        if (!(error instanceof Refused)) throw error
+        problems.push(error.problem)
+      }
+    }
+
     if (!files.has('package.json')) throw new Refused({ reason: 'not-a-package', message: 'it has no package.json' })
     const fields = read('package.json')
     fields.checkTypeAndFormat('sayready-package', 'not-a-package', problem => { throw new Refused({ ...problem, file: 'package.json' }) })
@@ -41,20 +54,16 @@ export function readPackageFiles(files: Map<string, Buffer>): PackageAnswer {
     for (const file of [...files.keys()].sort()) {
       const language = /^translations\/([^/]+)\.json$/.exec(file)?.[1]
       if (!isLanguage(language)) continue
-      try {
-        scene.translations[language] = readTranslation(read(file))
-      } catch (error) {
-        if (!(error instanceof Refused)) throw error
-        problems.push(error.problem)
-      }
+      attempt(() => { scene.translations[language] = readTranslation(read(file)) })
     }
 
-    for (const voice of scene.voices) for (const { id } of scene.parts.flatMap(part => part.sentences)) {
-      if (!voice.id || !voice.sound || !id) continue // already reported
-      const file = `voices/${voice.id}/${id}.${voice.sound}`
-      const sound = files.get(file)
-      if (sound) used.set(file, sound)
-      else problems.push({ reason: 'missing-file', file, message: `voice "${voice.id}" has no sound for Sentence "${id}"` })
+    for (const voice of scene.voices) {
+      if (!voice.id || !voice.sound) continue // already reported
+      const [sound, times] = [`voices/${voice.id}.${voice.sound}`, `voices/${voice.id}.json`]
+      const missing = [sound, times].filter(file => !files.has(file))
+      for (const file of missing) problems.push({ reason: 'missing-file', file, message: `voice "${voice.id}" needs this file` })
+      if (files.has(sound)) used.set(sound, files.get(sound)!)
+      if (files.has(times)) attempt(() => { voice.times = readTimes(read(times), scene.parts.flatMap(part => part.sentences)) })
     }
     return problems.length > 0 ? { answer: 'refused', problems, read: { package: scene, files: used } } : { answer: 'ok', package: scene, files: used }
   })
@@ -99,23 +108,31 @@ function readScene(fields: Fields): ScenePackage {
     if (words > MOST_WORDS_IN_PART) part.wrong('sentences', `the part has ${words} words, but at most ${MOST_WORDS_IN_PART} are allowed`)
     return read
   })
-  const level = fields.level()
+  const level = fields.oneOf('level', LEVELS)
   const category = fields.id('category', false)
   const purpose = fields.text('purpose', { most: 100 })
   const description = fields.text('description', { most: 300, lines: true })
   const author = fields.text('author')
   const license = fields.text('license')
-  const voices = fields.list('voices', { most: 10 }, (value, path): Voice => {
+  const voices = fields.list('voices', { most: MOST_VOICES }, (value, path): Voice => {
     const voice = fields.inside(value, path)
     const id = newId(voice, voiceIds)
     const name = voice.text('name', { required: true, most: 30 }) ?? ''
     const accent = voice.language('accent')
+    const gender = voice.oneOf('gender', GENDERS)
     const sound = voice.text('sound', { required: true }) ?? ''
     if (sound && !SOUNDS.includes(sound)) voice.wrong('sound', 'it must be m4a, mp3 or wav')
-    return { id, name, sound, ...(accent ? { accent } : {}) }
+    return { id, name, sound, times: {}, ...given({ accent, gender }) }
   })
   return { id, version, title, parts, voices, translations: {}, ...given({ level, category, purpose, description, author, license }) }
 }
+
+const readTimes = (fields: Fields, sentences: Sentence[]): Times => Object.fromEntries(sentences.filter(({ id }) => id).map(({ id }) => {
+  const time = fields.raw(id)
+  const isRight = Array.isArray(time) && time.length === 2 && time.every(Number.isSafeInteger) && time[0] >= 0 && time[0] < time[1]
+  if (!isRight) fields.wrong(id, time === undefined ? 'this Sentence has no times' : 'it must be [start, end] in whole milliseconds, and end after its start')
+  return [id, isRight ? time as [number, number] : [0, 0]]
+}))
 
 const readTranslation = (fields: Fields): Translation => ({
   ...readTranslatedTexts(fields), parts: fields.textByKey('parts'), sentences: fields.textByKey('sentences'),

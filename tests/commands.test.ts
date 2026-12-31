@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { after, beforeEach, test } from 'node:test'
 import { folderPlace, gitHubPlace, type Place } from '../tools/places.ts'
 import { publish } from '../tools/publish.ts'
@@ -25,6 +25,7 @@ beforeEach(() => {
   releases = join(work, 'releases')
   write('library.json', { name: 'Test', categories: [{ id: 'travel', name: 'Travel', translations: { 'zh-Hans': '旅行' } }] })
   write('removed.json', { ids: ['old-scene'] })
+  write('voices.json', { voices: [] })
   addScene('at-the-station')
   addScene('in-the-taxi')
 })
@@ -42,6 +43,25 @@ const scene = (id: string, more = {}) => ({
   ] }], ...more,
 })
 const addScene = (id: string, more = {}) => write(`scenes/${id}/package.json`, scene(id, more))
+const noise = readFileSync(join(root, 'examples/sounds/noise.m4a'))
+const voice = (id: string, name: string, more = {}) =>
+  ({ id: `model-${id}`, name, accent: 'en-US', gender: 'female', model: 'model', voice: id, license: 'Apache-2.0', source: 'https://example.com', ...more })
+/** Puts voices into voices.json, each with its preview. */
+function addVoices(...voices: ReturnType<typeof voice>[]) {
+  write('voices.json', { voices })
+  for (const { id } of voices) write(`voices/${id}.m4a`, noise)
+}
+const times = { s1: [0, 100], s2: [110, 200], s3: [210, 300], s4: [310, 400] }
+/** Gives the Scene in-the-taxi these voices. */
+function speakTaxi(voices: ReturnType<typeof voice>[], more = {}, sound = noise) {
+  rmSync(join(library, 'scenes/in-the-taxi/voices'), { recursive: true, force: true })
+  addScene('in-the-taxi', { voices: voices.map(({ id, name, accent, gender }) => ({ id, name, accent, gender, sound: 'm4a' })), ...more })
+  for (const { id } of voices) {
+    write(`scenes/in-the-taxi/voices/${id}.m4a`, sound)
+    write(`scenes/in-the-taxi/voices/${id}.json`, times)
+  }
+}
+const [heart, emma] = [voice('heart', 'Heart'), voice('emma', 'Emma', { accent: 'en-GB' })]
 function run(...args: string[]) {
   const { status, stdout, stderr } = spawnSync(process.execPath, [join(root, 'tools/library.ts'), ...args], { encoding: 'utf8' })
   return { ok: status === 0, output: stdout + stderr }
@@ -63,6 +83,12 @@ test('a right library passes the check', () => {
 })
 
 test('the library in this repository passes the check', () => assertOk(run('check')))
+
+test('the Scenes that are built into the app pass the check, and none of them has the id of a Scene in the library', () => {
+  assertOk(run('check', 'builtin'))
+  const scenes = (folder: string) => readdirSync(join(root, folder, 'scenes'))
+  assert.deepEqual(scenes('builtin').filter(id => scenes('library').includes(id)), [])
+})
 
 test('all mistakes are named at once, each with its file and field', () => {
   addScene('at-the-station', { title: 'T'.repeat(41), level: 'easy', purpose: undefined })
@@ -102,19 +128,18 @@ test('a file with a wrong name is found, and a meaning for a Sentence that is no
   assertRefused(check(), 'scenes/in-the-taxi/translation/zh-Hans.json: ', 'zh-Hans.json: sentences.s9:', 'zh-Hans.json: parts.pay:')
 })
 
-test('Recorded voices of the official library are M4A with AAC, mono and about 64 kbit/s', () => {
+test('Recorded voices of the official library are M4A with AAC, mono and about 32 kbit/s', () => {
   const sounds = { 'examples/sounds/noise.m4a': null, 'examples/sounds/noise.mp3': 'not M4A', 'tests/sounds/stereo.m4a': 'mono', 'tests/sounds/large.m4a': 'kbit/s' }
-  addScene('in-the-taxi', { voices: [{ id: 'emma', name: 'Emma', sound: 'm4a' }] })
+  addVoices(emma)
+  speakTaxi([emma])
   for (const [sound, message] of Object.entries(sounds)) {
-    for (const id of ['s1', 's2', 's3', 's4']) write(`scenes/in-the-taxi/voices/emma/${id}.m4a`, readFileSync(join(root, sound)))
-    if (message) assertRefused(check(), new RegExp(`scenes/in-the-taxi/voices/emma/s1\\.m4a: .*${message}`))
+    write('scenes/in-the-taxi/voices/model-emma.m4a', readFileSync(join(root, sound)))
+    if (message) assertRefused(check(), new RegExp(`scenes/in-the-taxi/voices/model-emma\\.m4a: .*${message}`))
     else assertOk(check())
   }
-  addScene('in-the-taxi', { voices: [{ id: 'emma', name: 'Emma', sound: 'wav' }] })
-  for (const id of ['s1', 's2', 's3', 's4']) {
-    rmSync(join(library, `scenes/in-the-taxi/voices/emma/${id}.m4a`))
-    write(`scenes/in-the-taxi/voices/emma/${id}.wav`, readFileSync(join(root, 'examples/sounds/noise.wav')))
-  }
+  addScene('in-the-taxi', { voices: [{ id: 'model-emma', name: 'Emma', accent: 'en-GB', gender: 'female', sound: 'wav' }] })
+  rmSync(join(library, 'scenes/in-the-taxi/voices/model-emma.m4a'))
+  write('scenes/in-the-taxi/voices/model-emma.wav', readFileSync(join(root, 'examples/sounds/noise.wav')))
   assertRefused(check(), 'voices[0].sound: ')
 })
 
@@ -163,7 +188,7 @@ test('build makes the same files as a release, and says how large each package i
   const make = () => run('build', library, '--to', build)
   const made = make()
   assertOk(made)
-  assert.match(made.output, /at-the-station\s+version 1\s+1 KB\s+no voices/)
+  assert.match(made.output, /at-the-station\s+version 1\s+1 KB/)
   assertOk(publishNow())
   assert.deepEqual(Object.fromEntries(readdirSync(build).sort().map(name => [name, readFileSync(join(build, name))])), release(1))
   // a change before publishing needs no higher version, and nothing old stays
@@ -171,6 +196,71 @@ test('build makes the same files as a release, and says how large each package i
   addScene('at-the-station', { version: 2 })
   assertOk(make())
   assert.deepEqual(readdirSync(build).sort(), ['at-the-station-2.sayready', 'index.json', 'removed.json'])
+})
+
+test('each voice of a Scene gets a package of its own, and one has no voice', () => {
+  addVoices(heart, emma, voice('unused', 'Nobody'))
+  speakTaxi([heart, emma])
+  assertOk(publishNow())
+  const files = release(1)
+  assert.deepEqual(Object.keys(files), ['at-the-station-1.sayready', 'in-the-taxi-1-model-emma.sayready', 'in-the-taxi-1-model-heart.sayready', 'in-the-taxi-1.sayready',
+    'index.json', 'removed.json', 'voice-model-emma.m4a', 'voice-model-heart.m4a'])
+  const voicesIn = (name: string) => { const read = readPackage(files[name]!); assert.ok(read.answer === 'ok'); return [read.package.voices.map(v => v.name), read.files.size] }
+  assert.deepEqual(voicesIn('in-the-taxi-1.sayready'), [[], 1])
+  assert.deepEqual(voicesIn('in-the-taxi-1-model-emma.sayready'), [['Emma'], 3])
+  const index = JSON.parse(files['index.json']!.toString())
+  const about = (name: string) => ({ url: name, size: files[name]!.length, sha256: createHash('sha256').update(files[name]!).digest('hex') })
+  // the model and license are not for users
+  assert.deepEqual(index.voices, [
+    { id: 'model-heart', name: 'Heart', accent: 'en-US', gender: 'female', preview: about('voice-model-heart.m4a') },
+    { id: 'model-emma', name: 'Emma', accent: 'en-GB', gender: 'female', preview: about('voice-model-emma.m4a') },
+  ])
+  assert.equal(index.packages[0].voices, undefined)
+  assert.deepEqual(index.packages[1].voices, [
+    { id: 'model-heart', ...about('in-the-taxi-1-model-heart.sayready') }, { id: 'model-emma', ...about('in-the-taxi-1-model-emma.sayready') },
+  ])
+})
+
+test('a new voice needs no higher version, and leaves the other packages as they are', () => {
+  addVoices(heart, emma)
+  speakTaxi([heart])
+  assertOk(publishNow())
+  speakTaxi([emma, heart])
+  assertOk(publishNow())
+  for (const name of ['in-the-taxi-1.sayready', 'in-the-taxi-1-model-heart.sayready']) assert.deepEqual(release(2)[name], release(1)[name])
+  assert.ok(release(2)['in-the-taxi-1-model-emma.sayready'])
+})
+
+test('a changed or removed voice needs a higher version', () => {
+  addVoices(heart, emma)
+  speakTaxi([heart, emma])
+  assertOk(publishNow())
+  speakTaxi([heart])
+  assertRefused(check(), 'scenes/in-the-taxi/package.json: version: voice "model-emma" changed', 'version 2')
+  speakTaxi([heart, emma])
+  write('scenes/in-the-taxi/voices/model-heart.m4a', Buffer.concat([noise, Buffer.from([0, 0, 0, 8, 0x66, 0x72, 0x65, 0x65])]))
+  assertRefused(check(), 'voice "model-heart" changed')
+  speakTaxi([heart, emma])
+  write('scenes/in-the-taxi/voices/model-heart.json', { ...times, s4: [320, 400] })
+  assertRefused(check(), 'voice "model-heart" changed')
+  speakTaxi([heart], { version: 2 })
+  assertOk(check())
+})
+
+const voiceRules: [string, () => void, string][] = [
+  ['a voice that is not in voices.json', () => { addVoices(heart); speakTaxi([emma]) }, 'in-the-taxi/package.json: voices[0].id: "model-emma" is not in voices.json'],
+  ['another name than in voices.json', () => { addVoices(heart); speakTaxi([{ ...heart, name: 'Hart' }]) }, 'in-the-taxi/package.json: voices[0].name: it must be "Heart"'],
+  ['a Sentence that ends after the sound', () => { addVoices(heart); speakTaxi([heart]); write('scenes/in-the-taxi/voices/model-heart.json', { ...times, s4: [310, 9000] }) }, 'in-the-taxi/voices/model-heart.json: s4: it ends after 9000 ms'],
+  ['a voice without preview', () => write('voices.json', { voices: [heart] }), 'voices/model-heart.m4a: the preview of this voice is missing'],
+  ['a preview without voice', () => write('voices/old.m4a', noise), 'voices/old.m4a: no voice'],
+  ['an id that does not say the model and kind', () => addVoices(voice('en_GB-cori-high', 'Cori', { id: 'cori' })), 'voices.json: voices[0].id: it must be made from model and voice: "model-en-gb-cori-high"'],
+  ['two voices that users cannot tell apart', () => addVoices(voice('cori-high', 'Cori'), voice('cori-medium', 'Cori')), 'voices.json: voices[1].name: '],
+  ['a voice without license', () => addVoices(voice('heart', 'Heart', { license: undefined })), 'voices.json: voices[0].license: it is missing'],
+  ['a voice without gender', () => addVoices(voice('heart', 'Heart', { gender: undefined })), 'voices.json: voices[0].gender: '],
+]
+for (const [what, change, message] of voiceRules) test(`the official library refuses ${what}`, () => {
+  change()
+  assertRefused(check(), message)
 })
 
 test('publishing again without a change makes no release, also after new line ends and spaces', () => {
@@ -182,19 +272,13 @@ test('publishing again without a change makes no release, also after new line en
   assert.deepEqual(readdirSync(releases), ['release-1'])
 })
 
-test('unchanged packages are taken byte by byte from the last release', () => {
+test('the same content always gives the same file, so that a checksum tells whether something changed', () => {
   assertOk(publishNow())
-  // the same package, but with a comment in the zip, as another version of this program could have packed it
-  const name = 'at-the-station-1.sayready'
-  const other = Buffer.concat([release(1)[name]!.subarray(0, -2), Buffer.from([3, 0]), Buffer.from('old')])
-  writeFileSync(join(releases, 'release-1', name), other)
-  const index = JSON.parse(release(1)['index.json']!.toString())
-  Object.assign(index.packages[0], { size: other.length, sha256: createHash('sha256').update(other).digest('hex') })
-  writeFileSync(join(releases, 'release-1', 'index.json'), JSON.stringify(index))
-  addScene('in-the-taxi', { version: 2, title: 'In a taxi' })
+  // Never change this value: then every published package would count as changed
+  assert.equal(createHash('sha256').update(release(1)['at-the-station-1.sayready']!).digest('hex'), '80e72af18d91dc0d21282ba170cec5f6f51ab4a90de8a387c2617041ab8afb3a')
+  addScene('in-the-taxi', { version: 2 })
   assertOk(publishNow())
-  assert.deepEqual(Object.keys(release(2)), ['at-the-station-1.sayready', 'in-the-taxi-2.sayready', 'index.json', 'removed.json'])
-  assert.deepEqual(release(2)[name], other)
+  assert.deepEqual(release(2)['at-the-station-1.sayready'], release(1)['at-the-station-1.sayready'])
 })
 
 test('a changed package needs a higher version', () => {
@@ -228,11 +312,13 @@ test('a removed package has to be in removed.json, and stays there', () => {
   assertRefused(check(), 'removed.json: ', '"in-the-taxi"')
 })
 
-test('a damaged last release stops everything', () => {
+test('a last release that is not right stops everything', () => {
   assertOk(publishNow())
-  writeFileSync(join(releases, 'release-1', 'in-the-taxi-1.sayready'), 'damaged')
   addScene('at-the-station', { version: 2 })
-  assertRefused(publishNow(), 'in-the-taxi-1.sayready')
+  writeFileSync(join(releases, 'release-1', 'index.json'), '{ "type": "sayready-library", "format": 1, "name": "Test", "packages": [{}] }')
+  assertRefused(publishNow(), 'index.json')
+  rmSync(join(releases, 'release-1', 'index.json'))
+  assertRefused(publishNow(), 'index.json is missing')
   assert.deepEqual(readdirSync(releases), ['release-1'])
 })
 
@@ -251,18 +337,6 @@ test('if a step fails, the last release stays the latest and no draft is left', 
   }
   assertOk(publishNow())
   assert.deepEqual(readdirSync(releases), ['release-1', 'release-2'])
-})
-
-test('it warns from 800 packages, and refuses more than fit in a release', () => {
-  const add = (from: number, to: number) => { for (let i = from; i < to; i++) addScene(`scene-${i}`) }
-  add(2, 799)
-  assert.doesNotMatch(check().output, /1,000 files/)
-  add(799, 800)
-  const warned = check()
-  assertOk(warned)
-  assert.match(warned.output, /800 Scenes.*1,000 files/s)
-  add(800, 999)
-  assertRefused(check(), '1,000 files')
 })
 
 test('verify finds a release whose files do not fit', async () => {
@@ -307,42 +381,111 @@ test('verify wants HTTPS for the address and every redirect', async () => {
   for (const address of Object.keys(redirects)) assert.match((await verify(address, online)).join(), /HTTPS/)
 })
 
-/** GitHub with one release, which keeps only what `gh` would. */
+/** GitHub, as far as `gh` shows it. */
 function fakeGitHub(loseAnswerOf?: string) {
-  const releases = new Map([['library-1', { isDraft: false, assets: [] as { name: string, size: number }[] }]])
+  const releases = new Map<string, { isDraft: boolean, files: Map<string, Buffer> }>()
+  const published = () => [...releases].filter(([, { isDraft }]) => !isDraft)
   const place = gitHubPlace('owner/repository', async args => {
     const [group, action, tag = ''] = args
-    if (group === 'api') return args.includes('--jq') ? 'library-1' : '{}'
+    if (group === 'api') {
+      if (!args.includes('--jq')) return '{}'
+      if (published().length === 0) throw Object.assign(new Error('gh failed'), { stderr: 'gh: Not Found (HTTP 404)' })
+      return published().at(-1)![0]
+    }
     const release = releases.get(tag)
     if (action === 'list') return JSON.stringify([...releases].map(([tagName, { isDraft }]) => ({ tagName, isDraft })))
-    if (action === 'create') releases.set(tag, { isDraft: args.includes('--draft'), assets: [] })
-    if (action === 'upload') release!.assets.push(...args.slice(5).map(path => ({ name: path.split(/[\\/]/).at(-1)!, size: readFileSync(path).length })))
-    if (action === 'view') return JSON.stringify(release)
+    if (action === 'create') releases.set(tag, { isDraft: args.includes('--draft'), files: new Map() })
+    if (action === 'upload') for (const path of args.slice(5)) release!.files.set(basename(path), readFileSync(path))
+    if (action === 'view') return JSON.stringify({ isDraft: release!.isDraft, assets: [...release!.files].map(([name, file]) => ({ name, size: file.length })) })
     if (action === 'edit') release!.isDraft = !args.includes('--draft=false')
     if (action === 'delete') releases.delete(tag)
+    if (action === 'download') {
+      const folder = args[args.indexOf('--dir') + 1]!
+      for (const [name, file] of release!.files) if (args.includes(name)) writeFileSync(join(folder, name), file)
+    }
     if (action === loseAnswerOf) throw new Error('connection lost')
     return ''
   })
-  // the last release comes from a folder, because there is no real download
-  return { releases, place: { ...place, latest: async () => null, draft: () => place.draft(2) } }
+  /** What a browser gets, also from older releases. */
+  const load = async (url: string, { method = 'GET' } = {}) => {
+    const [, tag, name] = /^https:\/\/github\.com\/owner\/repository\/releases\/(?:download\/([^/]+)|latest\/download)\/(.+)$/.exec(url)!
+    const file = releases.get(tag ?? published().at(-1)![0])?.files.get(name!)
+    asked.push(`${method} ${tag ?? 'latest'}/${name}`)
+    return !file ? new Response(null, { status: 404 }) : new Response(method === 'HEAD' ? null : new Uint8Array(file), { headers: { 'content-length': String(file.length) } })
+  }
+  const asked: string[] = []
+  return { releases, place, load, asked, names: (tag: string) => [...releases.get(tag)!.files.keys()].sort() }
 }
+const latest = 'https://github.com/owner/repository/releases/latest/download/index.json'
 
 test('on GitHub, a release is a draft until all files are there', async () => {
-  const { releases, place } = fakeGitHub()
+  const { releases, place, names } = fakeGitHub()
   await publish(library, place, () => {})
-  assert.deepEqual([...releases.keys()], ['library-1', 'library-2'])
-  assert.equal(releases.get('library-2')!.isDraft, false)
-  assert.deepEqual(releases.get('library-2')!.assets.map(a => a.name).sort(), ['at-the-station-1.sayready', 'in-the-taxi-1.sayready', 'index.json', 'removed.json'])
+  assert.equal(releases.get('library-1')!.isDraft, false)
+  assert.deepEqual(names('library-1'), ['at-the-station-1.sayready', 'in-the-taxi-1.sayready', 'index.json', 'removed.json'])
+})
+
+test('on GitHub, a new release has only new files, and its index leads to the others in older releases', async () => {
+  addVoices(heart, emma)
+  speakTaxi([heart])
+  const { place, load, names, asked } = fakeGitHub()
+  await publish(library, place, () => {})
+  speakTaxi([heart, emma])
+  await publish(library, place, () => {})
+  assert.deepEqual(names('library-2'), ['in-the-taxi-1-model-emma.sayready', 'index.json', 'removed.json', 'voice-model-emma.m4a'])
+  addScene('at-the-station', { version: 2 })
+  await publish(library, place, () => {})
+  assert.deepEqual(names('library-3'), ['at-the-station-2.sayready', 'index.json', 'removed.json'])
+
+  const index = JSON.parse(await (await load(latest)).text())
+  const at = 'https://github.com/owner/repository/releases/download'
+  assert.equal(index.packages[0].url, `${at}/library-3/at-the-station-2.sayready`)
+  assert.equal(index.packages[1].url, `${at}/library-1/in-the-taxi-1.sayready`)
+  assert.deepEqual(index.packages[1].voices.map((v: { url: string }) => v.url), [`${at}/library-1/in-the-taxi-1-model-heart.sayready`, `${at}/library-2/in-the-taxi-1-model-emma.sayready`])
+  assert.deepEqual(index.voices.map((v: { preview: { url: string } }) => v.preview.url), [`${at}/library-1/voice-model-heart.m4a`, `${at}/library-2/voice-model-emma.m4a`])
+  assert.deepEqual(await verify(latest, load), [])
+
+  // an older list still works
+  assert.deepEqual(await verify(`${at}/library-1/index.json`, load), [])
+  // without a change there is no release
+  assert.equal(await publish(library, place, () => {}), null)
+  // after publishing, old files only need to be there
+  asked.length = 0
+  assert.deepEqual(await verify(latest, load, `${at}/library-3/`), [])
+  assert.deepEqual(asked.filter(request => request.startsWith('GET')), ['GET latest/index.json', 'GET library-3/at-the-station-2.sayready'])
+  assert.equal(asked.filter(request => request.startsWith('HEAD')).length, 5)
+})
+
+test('an older release that was deleted is noticed', async () => {
+  const { place, releases, load } = fakeGitHub()
+  await publish(library, place, () => {})
+  addScene('at-the-station', { version: 2 })
+  await publish(library, place, () => {})
+  releases.delete('library-1')
+  assert.match((await verify(latest, load, 'https://github.com/owner/repository/releases/download/library-2/')).join(), /library-1\/in-the-taxi-1\.sayready: the server answers 404/)
+})
+
+test('one release on GitHub has at most 1,000 files, but the library can have more', async () => {
+  const { place, releases, names } = fakeGitHub()
+  for (let i = 2; i < 998; i++) addScene(`scene-${i}`)
+  await publish(library, place, () => {})
+  assert.equal(names('library-1').length, 1000)
+  for (let i = 998; i < 1010; i++) addScene(`scene-${i}`)
+  await publish(library, place, () => {})
+  assert.equal(names('library-2').length, 14)
+  for (const scene of readdirSync(join(library, 'scenes'))) addScene(scene, { version: 2 })
+  await assert.rejects(publish(library, place, () => {}), /1,012 files.*1,000/)
+  assert.equal(releases.size, 2)
 })
 
 test('on GitHub, a failed upload leaves no draft', async () => {
   const { releases, place } = fakeGitHub('upload')
   await assert.rejects(publish(library, place, () => {}), /connection lost/)
-  assert.deepEqual([...releases.keys()], ['library-1'])
+  assert.deepEqual([...releases.keys()], [])
 })
 
 test('on GitHub, a release that is online is never deleted, also if the answer to publishing got lost', async () => {
   const { releases, place } = fakeGitHub('edit')
   await assert.rejects(publish(library, place, () => {}), /connection lost/)
-  assert.equal(releases.get('library-2')?.isDraft, false)
+  assert.equal(releases.get('library-1')?.isDraft, false)
 })

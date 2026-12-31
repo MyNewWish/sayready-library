@@ -31,7 +31,8 @@ for (const { example, about, address, official, ...answer } of expected.librarie
     answer: read.answer,
     library: {
       name: read.library.name, categories: read.library.categories.map(c => c.id),
-      packages: read.library.packages.map(p => ({ id: p.id, url: p.address, ...(p.needsUpdate ? { needsUpdate: true } : {}) })),
+      voices: read.library.voices.map(v => ({ id: v.id, ...(v.preview ? { preview: v.preview.address } : {}) })),
+      packages: read.library.packages.map(p => ({ id: p.id, url: p.address, ...(p.voices.length > 0 ? { voices: p.voices.map(v => ({ id: v.id, url: v.address })) } : {}), ...(p.needsUpdate ? { needsUpdate: true } : {}) })),
       leftOut: read.leftOut.map(({ entry, where }) => ({ entry, where })),
     },
   }, answer)

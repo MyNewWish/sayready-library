@@ -63,10 +63,10 @@ export class Fields {
     return undefined
   }
 
-  /** The level, or undefined for another value, because later formats may have more. */
-  level(): string | undefined {
-    const value = this.raw('level')
-    return LEVELS.find(level => level === value)
+  /** One of [known], or undefined for another value, because there may be more of them later. */
+  oneOf(name: string, known: readonly string[]): string | undefined {
+    const value = this.raw(name)
+    return known.find(one => one === value)
   }
 
   language(name: string): string | undefined {
@@ -129,6 +129,7 @@ export class Fields {
   }
 }
 
+export const GENDERS = ['female', 'male'] as const
 export const LEVELS = ['beginner', 'intermediate', 'advanced'] as const
 
 function isObject(value: unknown): value is Record<string, unknown> {

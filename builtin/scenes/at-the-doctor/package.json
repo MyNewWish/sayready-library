@@ -1,0 +1,105 @@
+{
+  "type": "sayready-package",
+  "format": 1,
+  "id": "at-the-doctor",
+  "version": 1,
+  "level": "intermediate",
+  "category": "daily-life",
+  "title": "At the doctor",
+  "purpose": "Describe what is wrong and understand what to do",
+  "description": "Health, sick, pain, cough, fever, medicine, prescription, pharmacy",
+  "author": "MyNewWish",
+  "license": "CC BY-SA 4.0",
+  "parts": [
+    {
+      "id": "describe-the-problem",
+      "title": "Describe the problem",
+      "sentences": [
+        {
+          "id": "s1",
+          "text": "I've had a bad cough since Monday."
+        },
+        {
+          "id": "s2",
+          "text": "My throat hurts when I swallow."
+        },
+        {
+          "id": "s3",
+          "text": "I had a fever last night, but it's gone now."
+        },
+        {
+          "id": "s4",
+          "text": "The pain gets worse when I lie down."
+        },
+        {
+          "id": "s5",
+          "text": "I'm not taking any other medicine."
+        },
+        {
+          "id": "s6",
+          "text": "As far as I know, I don't have any allergies."
+        }
+      ]
+    },
+    {
+      "id": "ask-what-to-do",
+      "title": "Ask what to do",
+      "sentences": [
+        {
+          "id": "s7",
+          "text": "How often should I take these pills?"
+        },
+        {
+          "id": "s8",
+          "text": "Should I take them before or after meals?"
+        },
+        {
+          "id": "s9",
+          "text": "Is it all right if I go to work tomorrow?"
+        },
+        {
+          "id": "s10",
+          "text": "How long will it take until I feel better?"
+        },
+        {
+          "id": "s11",
+          "text": "What should I do if the fever comes back?"
+        },
+        {
+          "id": "s12",
+          "text": "Could you write that down for me, please?"
+        }
+      ]
+    }
+  ],
+  "voices": [
+    {
+      "id": "kokoro-af-heart",
+      "name": "Heart",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-af-alloy",
+      "name": "Alloy",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-am-echo",
+      "name": "Echo",
+      "accent": "en-US",
+      "gender": "male",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-am-adam",
+      "name": "Adam",
+      "accent": "en-US",
+      "gender": "male",
+      "sound": "m4a"
+    }
+  ]
+}

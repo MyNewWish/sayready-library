@@ -3,11 +3,15 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, renameSy
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { promisify } from 'node:util'
+import { NOWHERE } from './release.ts'
 
 /** Where releases are: on GitHub, or in a folder on this computer. */
 export type Place = {
-  /** The folder with the files of the latest release and its number, or null only if there surely is none. */
-  latest(): Promise<{ number: number, folder: string } | null>
+  /**
+   * The number of the latest release, a folder with its index.json and removed.json, and the address where this index will
+   * always be. Null only if there surely is no release.
+   */
+  latest(): Promise<{ number: number, folder: string, address: string } | null>
   /** Makes release [number], which nobody can see yet. */
   draft(number: number): Promise<string>
   upload(draft: string, files: string[]): Promise<void>
@@ -19,6 +23,9 @@ export type Place = {
   discard(draft: string): Promise<void>
   /** Where everybody can load the index of the latest release, if it's online. */
   address?: string
+  /** Where a file of release [number] will always be. With it, a release only has new files; without it, it's complete. */
+  addressOf?(number: number, name: string): string
+  mostFiles?: number
 }
 
 /** `github:<owner>/<repository>`, or a folder. */
@@ -29,7 +36,7 @@ export function folderPlace(folder: string): Place {
     async latest() {
       const numbers = existsSync(folder) ? readdirSync(folder).flatMap(name => /^release-(\d+)$/.exec(name)?.[1] ?? []).map(Number) : []
       const number = Math.max(0, ...numbers)
-      return number === 0 ? null : { number, folder: join(folder, `release-${number}`) }
+      return number === 0 ? null : { number, folder: join(folder, `release-${number}`), address: `${NOWHERE}index.json` }
     },
     async draft(number) {
       const draft = join(folder, `draft-${number}`)
@@ -50,6 +57,7 @@ const gh: Run = async args => (await promisify(execFile)('gh', args, { maxBuffer
 /** The releases of a GitHub repository, through GitHub's own program `gh`. */
 export function gitHubPlace(repository: string, run: Run = gh): Place {
   const inRepository = ['--repo', repository]
+  const addressOf = (number: number, name: string) => `https://github.com/${repository}/releases/download/library-${number}/${name}`
   return {
     async latest() {
       await run(['api', `repos/${repository}`]) // so that "not found" below can only mean the release
@@ -63,15 +71,15 @@ export function gitHubPlace(repository: string, run: Run = gh): Place {
       const number = Number(/^library-(\d+)$/.exec(tag)?.[1])
       if (!number) throw new Error(`The latest release of ${repository} is "${tag}", but only this program may make releases there`)
       const folder = mkdtempSync(join(tmpdir(), 'library-last-'))
-      await run(['release', 'download', tag, ...inRepository, '--dir', folder])
-      return { number, folder }
+      await run(['release', 'download', tag, ...inRepository, '--dir', folder, '--pattern', 'index.json', '--pattern', 'removed.json'])
+      return { number, folder, address: addressOf(number, 'index.json') }
     },
     async draft(number) {
       const tag = `library-${number}`
       const existing = JSON.parse(await run(['release', 'list', ...inRepository, '--limit', '100', '--json', 'tagName,isDraft'])) as { tagName: string, isDraft: boolean }[]
       for (const { tagName, isDraft } of existing) if (tagName === tag && isDraft) await run(['release', 'delete', tag, ...inRepository, '--yes']) // from a run that was stopped
       const commit = process.env['GITHUB_SHA']
-      await run(['release', 'create', tag, ...inRepository, '--draft', '--title', `Library ${number}`, '--notes', 'All Scenes and their index.', ...(commit ? ['--target', commit] : [])])
+      await run(['release', 'create', tag, ...inRepository, '--draft', '--title', `Library ${number}`, '--notes', 'The list of all Scenes, and the files that are new. The other files are in older releases, so never delete a release.', ...(commit ? ['--target', commit] : [])])
       return tag
     },
     async upload(draft, files) {
@@ -89,5 +97,7 @@ export function gitHubPlace(repository: string, run: Run = gh): Place {
       await run(['release', 'delete', draft, ...inRepository, '--yes'])
     },
     address: `https://github.com/${repository}/releases/latest/download/index.json`,
+    addressOf,
+    mostFiles: 1000,
   }
 }

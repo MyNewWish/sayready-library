@@ -1,19 +1,24 @@
-import { Fields, FORMAT, parseJson } from './fields.ts'
-import { given, readTranslatedTexts } from './read-package.ts'
+import { Fields, FORMAT, GENDERS, parseJson } from './fields.ts'
+import { given, MOST_VOICES, readTranslatedTexts } from './read-package.ts'
 import { orRefused, Refused, type Problem } from './problems.ts'
 
 export const MOST_INDEX_BYTES = 5_000_000
+const MOST_PREVIEW_BYTES = 1_000_000
 
 export type Category = { id: string, name: string, translations: Record<string, string> }
-export type LibraryEntry = {
-  id: string, version: number, title: string, size: number, sha256?: string
-  /** The full address of the package. */
-  address: string
+/** A file of a library, with its full address. */
+export type LibraryFile = { address: string, size: number, sha256?: string }
+/** A voice that Scenes of the library have. Its preview says the same words as every other. */
+export type LibraryVoice = { id: string, name: string, accent?: string, gender?: string, preview?: LibraryFile }
+/** The Scene without a voice, and in [voices] the same Scene with one voice each. */
+export type LibraryEntry = LibraryFile & {
+  id: string, version: number, title: string, voices: (LibraryFile & { id: string })[]
   /** The package has a newer format than this program knows. */
   needsUpdate: boolean
 }
+export type Library = { name: string, categories: Category[], voices: LibraryVoice[], packages: LibraryEntry[] }
 export type LibraryAnswer =
-  | { answer: 'ok', library: { name: string, categories: Category[], packages: LibraryEntry[] }, leftOut: LeftOut[] }
+  | { answer: 'ok', library: Library, leftOut: LeftOut[] }
   | { answer: 'refused', problems: Problem[] }
 /** [entry] is the place in packages, from 0, and [where] the field in it. */
 export type LeftOut = { entry: number, where: string, message: string }
@@ -29,6 +34,10 @@ export function readLibrary(index: Uint8Array, { address, official = false }: { 
     const name = fields.text('name', { required: true })!
     const categories = fields.list('categories', {}, value => patient(() => readCategory(new Fields(value, '', stop))))
       .flatMap(category => category instanceof Refused ? [] : [category])
+    const voices: LibraryVoice[] = []
+    for (const read of fields.list('voices', {}, value => patient(() => readVoice(new Fields(value, '', stop), address, official)))) {
+      if (!(read instanceof Refused) && !voices.some(voice => voice.id === read.id)) voices.push(read)
+    }
     const leftOut: LeftOut[] = []
     const ids = new Set<string>()
     const packages = fields.list('packages', { required: true }, value => value).flatMap((value, entry) => {
@@ -42,9 +51,9 @@ export function readLibrary(index: Uint8Array, { address, official = false }: { 
         return []
       }
       ids.add(read.id)
-      return [read]
+      return [{ ...read, voices: read.voices.filter(({ id }) => voices.some(voice => voice.id === id)) }]
     })
-    return { answer: 'ok', library: { name, categories, packages }, leftOut }
+    return { answer: 'ok', library: { name, categories, voices, packages }, leftOut }
   })
 }
 
@@ -68,12 +77,7 @@ function readEntry(fields: Fields, index: string, official: boolean): LibraryEnt
   const version = fields.wholeNumber('version')!
   const format = fields.wholeNumber('format')!
   const title = fields.text('title', { required: true, most: 40 })!
-  const url = fields.text('url', { required: true })!
-  const address = addressOf(url, index)
-  if (!address) fields.wrong('url', 'it must be a path in the folder of the index, or an HTTPS address on the same host')
-  const size = fields.wholeNumber('size')!
-  const sha256 = fields.text('sha256', { required: official })
-  if (sha256 !== undefined && !/^[0-9a-f]{64}$/.test(sha256)) fields.wrong('sha256', 'it must be 64 characters, 0–9 and a–f')
+  const file = readFile(fields, index, official)
   fields.id('category', false)
   fields.text('purpose', { most: 100 })
   fields.text('description', { most: 300, lines: true })
@@ -82,13 +86,38 @@ function readEntry(fields: Fields, index: string, official: boolean): LibraryEnt
   fields.texts('parts', { least: 1, most: 10 }, 40)
   fields.wholeNumber('sentences', false)
   fields.texts('firstSentences', { most: 3 })
-  fields.list('voices', { most: 10 }, (value, path) => {
+  const voices = fields.list('voices', { most: MOST_VOICES }, (value, path) => {
     const voice = fields.inside(value, path)
-    voice.text('name', { required: true, most: 30 })
-    voice.language('accent')
+    return { id: voice.id('id')!, ...readFile(voice, index, official) }
+  })
+  voices.forEach((voice, i) => {
+    if (voices.findIndex(other => other.id === voice.id) < i) fields.inside({}, `${fields.where('voices')}[${i}]`).wrong('id', `"${voice.id}" is already in this package`)
   })
   fields.byLanguage('translations', readTranslatedTexts)
-  return { id, version, title, address: address!, size, needsUpdate: format > FORMAT, ...given({ sha256 }) }
+  return { id, version, title, ...file, voices, needsUpdate: format > FORMAT }
+}
+
+function readVoice(fields: Fields, index: string, official: boolean): LibraryVoice {
+  const id = fields.id('id')!
+  const name = fields.text('name', { required: true, most: 30 })!
+  const accent = fields.language('accent')
+  const gender = fields.oneOf('gender', GENDERS)
+  const value = fields.raw('preview')
+  if (value === undefined) return { id, name, ...given({ accent, gender }) }
+  const inside = fields.inside(value, 'preview')
+  const preview = readFile(inside, index, official)
+  if (preview.size > MOST_PREVIEW_BYTES) inside.wrong('size', 'a preview has at most 1 MB')
+  return { id, name, ...given({ accent, gender }), preview }
+}
+
+/** The fields url, size and sha256. */
+function readFile(fields: Fields, index: string, official: boolean): LibraryFile {
+  const address = addressOf(fields.text('url', { required: true })!, index)
+  if (!address) fields.wrong('url', 'it must be a path in the folder of the index, or an HTTPS address on the same host')
+  const size = fields.wholeNumber('size')!
+  const sha256 = fields.text('sha256', { required: official })
+  if (sha256 !== undefined && !/^[0-9a-f]{64}$/.test(sha256)) fields.wrong('sha256', 'it must be 64 characters, 0–9 and a–f')
+  return { address: address!, size, ...given({ sha256 }) }
 }
 
 /** The full address of [url] in the library whose index was asked for at [index], or null if it isn't allowed. */

@@ -1,0 +1,105 @@
+{
+  "type": "sayready-package",
+  "format": 1,
+  "id": "a-journey-that-went-wrong",
+  "version": 1,
+  "level": "advanced",
+  "category": "travel",
+  "title": "A journey that went wrong",
+  "purpose": "Tell a story with tension, and say what you learned from it",
+  "description": "Story, storytelling, past, train, mountains, storm, lost, adventure, lesson",
+  "author": "MyNewWish",
+  "license": "CC BY-SA 4.0",
+  "parts": [
+    {
+      "id": "what-went-wrong",
+      "title": "What went wrong",
+      "sentences": [
+        {
+          "id": "s1",
+          "text": "Looking back, I should have trusted my instincts."
+        },
+        {
+          "id": "s2",
+          "text": "We had barely left the station when the train came to a halt."
+        },
+        {
+          "id": "s3",
+          "text": "Nobody seemed to have the faintest idea what was going on."
+        },
+        {
+          "id": "s4",
+          "text": "By the time we reached the village, the last bus had long gone."
+        },
+        {
+          "id": "s5",
+          "text": "To make matters worse, it had started to pour with rain."
+        },
+        {
+          "id": "s6",
+          "text": "I was on the verge of giving up when a farmer stopped beside us."
+        }
+      ]
+    },
+    {
+      "id": "what-you-learned",
+      "title": "What you learned",
+      "sentences": [
+        {
+          "id": "s7",
+          "text": "He insisted on driving us all the way to our hotel."
+        },
+        {
+          "id": "s8",
+          "text": "Had it not been for him, we would have spent the night outside."
+        },
+        {
+          "id": "s9",
+          "text": "It struck me how generous complete strangers can be."
+        },
+        {
+          "id": "s10",
+          "text": "At the time it was anything but funny, yet now we laugh about it."
+        },
+        {
+          "id": "s11",
+          "text": "If nothing else, it taught me to always have a backup plan."
+        },
+        {
+          "id": "s12",
+          "text": "I wouldn't have missed that experience for the world."
+        }
+      ]
+    }
+  ],
+  "voices": [
+    {
+      "id": "kokoro-af-heart",
+      "name": "Heart",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-af-alloy",
+      "name": "Alloy",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-am-echo",
+      "name": "Echo",
+      "accent": "en-US",
+      "gender": "male",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-am-adam",
+      "name": "Adam",
+      "accent": "en-US",
+      "gender": "male",
+      "sound": "m4a"
+    }
+  ]
+}

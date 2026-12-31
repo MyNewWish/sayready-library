@@ -1,0 +1,105 @@
+{
+  "type": "sayready-package",
+  "format": 1,
+  "id": "meet-new-people",
+  "version": 1,
+  "level": "beginner",
+  "category": "social",
+  "title": "Meet new people",
+  "purpose": "Say who you are and get to know someone",
+  "description": "Hello, introduce yourself, name, country, family, job, hobbies",
+  "author": "MyNewWish",
+  "license": "CC BY-SA 4.0",
+  "parts": [
+    {
+      "id": "say-hello",
+      "title": "Say hello",
+      "sentences": [
+        {
+          "id": "s1",
+          "text": "Hello, my name is Sarah."
+        },
+        {
+          "id": "s2",
+          "text": "Nice to meet you."
+        },
+        {
+          "id": "s3",
+          "text": "Where are you from?"
+        },
+        {
+          "id": "s4",
+          "text": "I come from a small town in China."
+        },
+        {
+          "id": "s5",
+          "text": "I moved here last month."
+        },
+        {
+          "id": "s6",
+          "text": "I'm still learning English."
+        }
+      ]
+    },
+    {
+      "id": "talk-about-yourself",
+      "title": "Talk about yourself",
+      "sentences": [
+        {
+          "id": "s7",
+          "text": "I work in a big hotel."
+        },
+        {
+          "id": "s8",
+          "text": "What do you do for work?"
+        },
+        {
+          "id": "s9",
+          "text": "I have one brother and two sisters."
+        },
+        {
+          "id": "s10",
+          "text": "I like music and long walks."
+        },
+        {
+          "id": "s11",
+          "text": "Do you want to get coffee tomorrow?"
+        },
+        {
+          "id": "s12",
+          "text": "Here is my phone number."
+        }
+      ]
+    }
+  ],
+  "voices": [
+    {
+      "id": "kokoro-af-heart",
+      "name": "Heart",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-af-alloy",
+      "name": "Alloy",
+      "accent": "en-US",
+      "gender": "female",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-am-echo",
+      "name": "Echo",
+      "accent": "en-US",
+      "gender": "male",
+      "sound": "m4a"
+    },
+    {
+      "id": "kokoro-am-adam",
+      "name": "Adam",
+      "accent": "en-US",
+      "gender": "male",
+      "sound": "m4a"
+    }
+  ]
+}

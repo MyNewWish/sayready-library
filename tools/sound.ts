@@ -1,5 +1,8 @@
-/** What is wrong with a sound for the official library: it must be M4A with AAC, mono, about 64 kbit/s. Null if it's right. */
-export function problemOfSound(file: Buffer): string | null {
+/** What is wrong with a sound for the official library, or null: it must be M4A with AAC, mono, about 32 kbit/s. */
+export const problemOfSound = (file: Buffer): string | null => { const read = readSound(file); return typeof read === 'string' ? read : null }
+
+/** The length of a sound in milliseconds, or what is wrong with it. */
+export function readSound(file: Buffer): number | string {
   if (file.length < 12 || file.toString('latin1', 4, 8) !== 'ftyp') return 'it is not M4A'
   const media = ['moov', 'trak', 'mdia'].reduce<Buffer | undefined>((box, name) => box && boxIn(box, name), file)
   const header = media && boxIn(media, 'mdhd')
@@ -16,7 +19,7 @@ export function problemOfSound(file: Buffer): string | null {
   const perSecond = header.readUInt32BE(isLong ? 20 : 12)
   const duration = isLong ? Number(header.readBigUInt64BE(24)) : header.readUInt32BE(16)
   const rate = Math.round(samples.length * 8 / (duration / perSecond) / 1000)
-  return rate >= 40 && rate <= 100 ? null : `it has ${rate} kbit/s, but should have about 64`
+  return rate >= 16 && rate <= 80 ? duration / perSecond * 1000 : `it has ${rate} kbit/s, but should have about 32`
 }
 
 /** The contents of the first box with [name] directly in [box]. */
