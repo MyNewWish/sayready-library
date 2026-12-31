@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice picker</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f7f8;--card:#fff;--ink:#1b1f24;--dim:#5d6671;--line:#dde1e6;--us:#1757b8;--usbg:#e3edfc;--gb:#b01f35;--gbbg:#fce6e9;--ot:#1b6b45;--otbg:#dff3e8;--un:#555d66;--unbg:#e8ebee;--star:#b87900}
+@media(prefers-color-scheme:dark){:root{--bg:#14171a;--card:#1d2125;--ink:#eceff2;--dim:#a0a9b3;--line:#343a41;--us:#9cc3ff;--usbg:#1c3458;--gb:#ffa9b5;--gbbg:#55202a;--ot:#8fdcb4;--otbg:#17432f;--un:#c3cad1;--unbg:#363c43;--star:#ffc64a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main,.in{max-width:860px;margin:auto;padding:0 16px}
+header{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line);padding:12px 0}
+h1{font-size:18px;margin:0 0 8px}audio{width:100%;height:40px;display:block}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--dim)}button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true].f{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--us);outline-offset:2px}
+input[type=search]{flex:1;min-width:140px}label{color:var(--dim);font-size:14px}
+main{padding-top:14px;padding-bottom:50px}.meta{color:var(--dim);font-size:14px;margin:0 0 10px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:8px;padding:8px 12px;margin-bottom:6px}
+li.OT{--c:var(--ot);--b:var(--otbg)}li.US{--c:var(--us);--b:var(--usbg)}li.GB{--c:var(--gb);--b:var(--gbbg)}li.XX{--c:var(--un);--b:var(--unbg)}
+li.on{box-shadow:0 0 0 2px var(--c)}
+.n{flex:1;min-width:0;overflow-wrap:anywhere}.n b{font-weight:600}.n small{display:block;color:var(--dim)}
+.tag{background:var(--b);color:var(--c);font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.play{width:78px;padding:6px 0}.star{font-size:22px;line-height:1;padding:4px 10px}.star[aria-pressed=true]{color:var(--star);border-color:var(--star)}
+#msg{color:var(--dim);font-size:14px}
+</style></head><body>
+<header><div class="in"><h1 id="now">Pick a voice to start</h1><audio id="a" controls></audio>
+<div class="bar" id="filters">
+<button class="f" data-f="all">All</button><button class="f" data-f="US">American</button><button class="f" data-f="GB">British</button><button class="f" data-f="OT">Other accents</button><button class="f" data-f="XX">Unconfirmed</button><button class="f" data-f="fav">★ Favorites</button>
+<select id="eng" aria-label="Engine"><option value="">All engines</option></select>
+<input type="search" id="q" placeholder="Search voices" aria-label="Search voices"></div>
+<div class="bar"><label><input type="checkbox" id="keep" checked> Keep my place in the passage when switching</label>
+<button id="copy">Copy favorites</button><button id="save">Download favorites</button><span id="msg" role="status"></span></div></div></header>
+<main><p class="meta" id="count"></p><ul id="list"></ul><p class="meta">Keys: Space play or pause, ↑ ↓ previous or next voice, F favorite.</p></main>
+<script>
+const V=[{"id":"af_alloy","model":"kokoro","gender":"female","accent":"US","label":"American","file":"kokoro/af_alloy.mp3"},{"id":"af_aoede","model":"kokoro","gender":"female","accent":"US","label":"American","file":"kokoro/af_aoede.mp3"},{"id":"af_bella","model":"kokoro","gender":"female","accent":"US","label":"American","file":"kokoro/af_bella.mp3"},{"id":"af_heart","model":"kokoro","gender":"female","accent":"US","label":"American","file":"kokoro/af_heart.mp3"},{"id":"af_jessica","model":"kokoro","gender":"female","accent":"US","label":"American","file":"kokoro/af_jessica.mp3"},{"id":"af_kore","model":"kokoro","gender":"female","accent":"US","label":"American","file":"kokoro/af_kore.mp3"},{"id":"af_nicole","model":"kokoro","gender":"female","accent":"US","label":"American","file":"kokoro/af_nicole.mp3"},{"id":"af_nova","model":"kokoro","gender":"female","accent":"US","label":"American","file":"kokoro/af_nova.mp3"},{"id":"af_river","model":"kokoro","gender":"female","accent":"US","label":"American","file":"kokoro/af_river.mp3"},{"id":"af_sarah","model":"kokoro","gender":"female","accent":"US","label":"American","file":"kokoro/af_sarah.mp3"},{"id":"af_sky","model":"kokoro","gender":"female","accent":"US","label":"American","file":"kokoro/af_sky.mp3"},{"id":"am_adam","model":"kokoro","gender":"male","accent":"US","label":"American","file":"kokoro/am_adam.mp3"},{"id":"am_echo","model":"kokoro","gender":"male","accent":"US","label":"American","file":"kokoro/am_echo.mp3"},{"id":"am_eric","model":"kokoro","gender":"male","accent":"US","label":"American","file":"kokoro/am_eric.mp3"},{"id":"am_fenrir","model":"kokoro","gender":"male","accent":"US","label":"American","file":"kokoro/am_fenrir.mp3"},{"id":"am_liam","model":"kokoro","gender":"male","accent":"US","label":"American","file":"kokoro/am_liam.mp3"},{"id":"am_michael","model":"kokoro","gender":"male","accent":"US","label":"American","file":"kokoro/am_michael.mp3"},{"id":"am_onyx","model":"kokoro","gender":"male","accent":"US","label":"American","file":"kokoro/am_onyx.mp3"},{"id":"am_puck","model":"kokoro","gender":"male","accent":"US","label":"American","file":"kokoro/am_puck.mp3"},{"id":"am_santa","model":"kokoro","gender":"male","accent":"US","label":"American","file":"kokoro/am_santa.mp3"},{"id":"en_US-bryce-medium","model":"piper","gender":"","accent":"US","label":"American","file":"piper/en_US-bryce-medium.mp3"},{"id":"en_US-hifi_tts_92-medium","model":"piper","gender":"","accent":"US","label":"American","file":"piper/en_US-hifi_tts_92-medium.mp3"},{"id":"en_US-joe-medium","model":"piper","gender":"","accent":"US","label":"American","file":"piper/en_US-joe-medium.mp3"},{"id":"en_US-john-medium","model":"piper","gender":"","accent":"US","label":"American","file":"piper/en_US-john-medium.mp3"},{"id":"en_US-kathleen-medium","model":"piper","gender":"","accent":"US","label":"American","file":"piper/en_US-kathleen-medium.mp3"},{"id":"en_US-kristin-medium","model":"piper","gender":"","accent":"US","label":"American","file":"piper/en_US-kristin-medium.mp3"},{"id":"en_US-libritts-high","model":"piper","gender":"","accent":"US","label":"American","file":"piper/en_US-libritts-high.mp3"},{"id":"en_US-ljspeech-high","model":"piper","gender":"","accent":"US","label":"American","file":"piper/en_US-ljspeech-high.mp3"},{"id":"en_US-ljspeech-medium","model":"piper","gender":"","accent":"US","label":"American","file":"piper/en_US-ljspeech-medium.mp3"},{"id":"en_US-mike-medium","model":"piper","gender":"","accent":"US","label":"American","file":"piper/en_US-mike-medium.mp3"},{"id":"en_US-norman-medium","model":"piper","gender":"","accent":"US","label":"American","file":"piper/en_US-norman-medium.mp3"},{"id":"en_US-sam-medium","model":"piper","gender":"","accent":"US","label":"American","file":"piper/en_US-sam-medium.mp3"},{"id":"bf_alice","model":"kokoro","gender":"female","accent":"GB","label":"British","file":"kokoro/bf_alice.mp3"},{"id":"bf_emma","model":"kokoro","gender":"female","accent":"GB","label":"British","file":"kokoro/bf_emma.mp3"},{"id":"bf_isabella","model":"kokoro","gender":"female","accent":"GB","label":"British","file":"kokoro/bf_isabella.mp3"},{"id":"bf_lily","model":"kokoro","gender":"female","accent":"GB","label":"British","file":"kokoro/bf_lily.mp3"},{"id":"bm_daniel","model":"kokoro","gender":"male","accent":"GB","label":"British","file":"kokoro/bm_daniel.mp3"},{"id":"bm_fable","model":"kokoro","gender":"male","accent":"GB","label":"British","file":"kokoro/bm_fable.mp3"},{"id":"bm_george","model":"kokoro","gender":"male","accent":"GB","label":"British","file":"kokoro/bm_george.mp3"},{"id":"bm_lewis","model":"kokoro","gender":"male","accent":"GB","label":"British","file":"kokoro/bm_lewis.mp3"},{"id":"en_GB-aru-medium","model":"piper","gender":"","accent":"GB","label":"British","file":"piper/en_GB-aru-medium.mp3"},{"id":"en_GB-cori-high","model":"piper","gender":"","accent":"GB","label":"British","file":"piper/en_GB-cori-high.mp3"},{"id":"en_GB-cori-medium","model":"piper","gender":"","accent":"GB","label":"British","file":"piper/en_GB-cori-medium.mp3"},{"id":"en_GB-northern_english_male-medium","model":"piper","gender":"","accent":"GB","label":"British","file":"piper/en_GB-northern_english_male-medium.mp3"},{"id":"en_GB-southern_english_female-medium","model":"piper","gender":"","accent":"GB","label":"British","file":"piper/en_GB-southern_english_female-medium.mp3"},{"id":"en_GB-vctk-medium","model":"piper","gender":"","accent":"GB","label":"British","file":"piper/en_GB-vctk-medium.mp3"},{"id":"Ryan","model":"qwen3-tts","gender":"male","accent":"XX","label":"Unlabelled","file":"qwen3-tts/Ryan.mp3"},{"id":"Aiden","model":"qwen3-tts","gender":"male","accent":"XX","label":"Unlabelled","file":"qwen3-tts/Aiden.mp3"},{"id":"en_US-reza_ibrahim-medium","model":"piper","gender":"","accent":"XX","label":"Unconfirmed","file":"piper/en_US-reza_ibrahim-medium.mp3"},{"id":"en_GB-alba-medium","model":"piper","gender":"","accent":"OT","label":"Scottish","file":"piper/en_GB-alba-medium.mp3"},{"id":"en_GB-jenny_dioco-medium","model":"piper","gender":"","accent":"OT","label":"Irish","file":"piper/en_GB-jenny_dioco-medium.mp3"}];
+const $=i=>document.getElementById(i),a=$('a'),KEY='voice-picker-favorites';
+let fav=new Set();try{fav=new Set(JSON.parse(localStorage.getItem(KEY))||[])}catch{}
+fav=new Set([...fav].filter(x=>V.some(v=>v.file===x)));
+let f="all",cur=null;
+for(const e of new Set(V.map(v=>v.model)))$('eng').add(new Option(e,e));
+const say=t=>{$('msg').textContent=t};
+const time=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
+for(const v of V){const li=v.li=document.createElement('li');li.className=v.accent;
+ li.innerHTML='<button class="play" disabled>Play</button><div class="n"><b></b><small></small></div><span class="tag"></span><button class="star"></button>';
+ li.querySelector('b').textContent=v.id;li.querySelector('.tag').textContent=v.label;
+ li.querySelector('.play').onclick=()=>v===cur?toggle():play(v);li.querySelector('.star').onclick=()=>star(v);$('list').append(li)}
+function paint(){let shown=0;for(const v of V){const s=fav.has(v.file),b=v.li.querySelector('.star');
+  b.textContent=s?'★':'☆';b.setAttribute('aria-pressed',s);b.setAttribute('aria-label','Favorite '+v.id);
+  const p=v.li.querySelector('.play');p.disabled=!v.dur;p.textContent=v===cur&&!a.paused?'Pause':'Play';p.setAttribute('aria-label',p.textContent+' '+v.id);
+  v.li.querySelector('small').textContent=[v.model,v.gender,v.dur?time(v.dur):'not generated yet'].filter(Boolean).join(' · ');
+  v.li.classList.toggle('on',v===cur);
+  v.li.hidden=!((f==='all'||(f==='fav'?s:v.accent===f))&&(!$('eng').value||v.model===$('eng').value)&&v.id.toLowerCase().includes($('q').value.toLowerCase()));
+  v.li.style.display=v.li.hidden?'none':'';shown+=!v.li.hidden}
+ document.querySelectorAll('.f').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));
+ $('count').textContent=`${shown} shown · ${V.filter(v=>v.dur).length} of ${V.length} ready · ${fav.size} favorites`;
+ $('copy').disabled=$('save').disabled=!fav.size}
+function star(v){fav.has(v.file)?fav.delete(v.file):fav.add(v.file);try{localStorage.setItem(KEY,JSON.stringify([...fav]))}catch{say('This browser is not saving favorites; download them before closing.')}paint()}
+function go(){a.play().catch(e=>{if(e.name!=='AbortError')say('Could not play this file.')})}
+function toggle(){a.paused?go():a.pause()}
+function play(v){const at=$('keep').checked&&cur&&a.duration&&!a.ended?a.currentTime/a.duration:0;cur=v;
+ a.onloadedmetadata=()=>{if(at)a.currentTime=at*a.duration};a.src=v.file;$('now').textContent=v.id+' · '+v.label;say('');go();paint();v.li.scrollIntoView({block:'center'})}
+function step(d){const L=V.filter(v=>!v.li.hidden&&v.dur);if(!L.length)return;const i=L.indexOf(cur);play(L[i<0?0:(i+d+L.length)%L.length])}
+a.onplay=a.onpause=a.onended=paint;
+document.querySelectorAll('.f').forEach(b=>b.onclick=()=>{f=b.dataset.f;paint()});$('q').oninput=$('eng').onchange=paint;
+document.onkeydown=e=>{if(e.ctrlKey||e.metaKey||e.altKey||/SELECT|AUDIO/.test(e.target.tagName)||e.target.type==='search')return;
+ if(e.key===' '&&e.target.id!=='keep'){e.preventDefault();cur?toggle():step(1)}else if(e.key==='ArrowDown'){e.preventDefault();step(1)}else if(e.key==='ArrowUp'){e.preventDefault();step(-1)}else if(e.key.toLowerCase()==='f'&&cur)star(cur)};
+const picked=()=>V.filter(v=>fav.has(v.file)).map(({id,model,label,gender,file})=>({voice:id,model,accent:label,gender,file}));
+$('copy').onclick=async()=>{const t=picked().map(v=>`${v.model}\t${v.voice}\t${v.accent}`).join('\n');try{await navigator.clipboard.writeText(t);say('Copied.')}catch{say('Copy was blocked; use Download instead.')}};
+$('save').onclick=()=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(picked(),null,2)],{type:'application/json'}));l.download='favorite-voices.json';l.click();say('Downloaded.')};
+const probe=v=>new Promise(r=>{const x=new Audio();x.preload='metadata';x.onloadedmetadata=()=>{v.dur=x.duration;x.removeAttribute('src');x.load();r()};x.onerror=()=>r();x.src=v.file+(v.tries?'?'+v.tries:'');v.tries=(v.tries||0)+1});
+async function scan(){for(const v of V)if(!v.dur){await probe(v);if(v.dur)paint()}paint();if(V.some(v=>!v.dur))setTimeout(scan,20000)}
+paint();scan();
+</script></body></html>
