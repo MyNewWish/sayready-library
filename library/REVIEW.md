@@ -4,10 +4,10 @@ Claude suggested the levels and wrote the Chinese titles of the parts and the me
 
 | Scene | Level | Why | Level checked | Chinese checked |
 |---|---|---|---|---|
-| `everyday-basics` | beginner | Short Sentences with the most common words | no | no |
-| `at-the-hair-salon` | intermediate | Everyday words, but longer Sentences and polite requests | no | no |
-| `interview-for-a-new-job` | intermediate | Everyday words, but telling a story in the past and negotiating politely | no | no |
-| `talk-to-your-professor` | intermediate | Polite indirect questions and words from university | no | no |
+| `everyday-basics` | beginner | Short Sentences with the most common words | yes | yes |
+| `at-the-hair-salon` | intermediate | Everyday words, but longer Sentences and polite requests | yes | yes |
+| `interview-for-a-new-job` | intermediate | Everyday words, but telling a story in the past and negotiating politely | yes | yes |
+| `talk-to-your-professor` | intermediate | Polite indirect questions and words from university | yes | yes |
 | `reagan-challenger` | intermediate | Short, simple Sentences; only a few rare words such as "fainthearted" | yes | yes |
 | `ford-taking-the-oath` | advanced | Formal words such as "shirk" and "strained", and words about government | yes | yes |
 | `kennedy-we-choose-the-moon` | intermediate | Common words and short questions, with a few long Sentences | yes | yes |
