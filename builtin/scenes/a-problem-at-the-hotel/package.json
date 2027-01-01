@@ -2,7 +2,7 @@
   "type": "sayready-package",
   "format": 1,
   "id": "a-problem-at-the-hotel",
-  "version": 1,
+  "version": 2,
   "level": "intermediate",
   "category": "travel",
   "title": "A problem at the hotel",
@@ -68,6 +68,78 @@
         {
           "id": "s12",
           "text": "Thank you for taking care of it so quickly."
+        }
+      ]
+    },
+    {
+      "id": "settle-into-the-new-room",
+      "title": "Settle into the new room",
+      "sentences": [
+        {
+          "id": "s13",
+          "text": "The new room is much quieter, and the view is even better than I expected."
+        },
+        {
+          "id": "s14",
+          "text": "Unfortunately, the key card stopped working after I came back from dinner."
+        },
+        {
+          "id": "s15",
+          "text": "Could someone bring up two more towels and an extra pillow, please?"
+        },
+        {
+          "id": "s16",
+          "text": "I can't connect to the internet, even though I'm using the right password."
+        },
+        {
+          "id": "s17",
+          "text": "I think I left my jacket in the other room when I moved."
+        },
+        {
+          "id": "s18",
+          "text": "Would you mind checking whether the cleaning staff have found it?"
+        },
+        {
+          "id": "s19",
+          "text": "We have an early flight on Friday, so could you wake us at five?"
+        }
+      ]
+    },
+    {
+      "id": "check-out",
+      "title": "Check out",
+      "sentences": [
+        {
+          "id": "s20",
+          "text": "Good morning, I'd like to check out and pay the bill, please."
+        },
+        {
+          "id": "s21",
+          "text": "There seems to be a mistake, because we didn't take anything from the minibar."
+        },
+        {
+          "id": "s22",
+          "text": "I was told that the first night would be cheaper because of the noise."
+        },
+        {
+          "id": "s23",
+          "text": "Could you ask your manager about it while I get my luggage?"
+        },
+        {
+          "id": "s24",
+          "text": "Thank you for correcting it, and could you email me a copy of the bill?"
+        },
+        {
+          "id": "s25",
+          "text": "What's the easiest way to get to the airport at this time of day?"
+        },
+        {
+          "id": "s26",
+          "text": "If a taxi takes less than half an hour, we'd rather do that."
+        },
+        {
+          "id": "s27",
+          "text": "Despite the problem on the first night, we really enjoyed our stay."
         }
       ]
     }

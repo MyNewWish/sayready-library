@@ -2,7 +2,7 @@
   "type": "sayready-package",
   "format": 1,
   "id": "technology-in-our-lives",
-  "version": 1,
+  "version": 2,
   "level": "advanced",
   "category": "study",
   "title": "Technology in our lives",
@@ -68,6 +68,78 @@
         {
           "id": "s12",
           "text": "Ultimately, the choice of when to switch off is ours."
+        }
+      ]
+    },
+    {
+      "id": "give-examples",
+      "title": "Give examples",
+      "sentences": [
+        {
+          "id": "s13",
+          "text": "Let me give you an example from my own life to show what I mean."
+        },
+        {
+          "id": "s14",
+          "text": "My grandmother lives on the other side of the world, yet we have breakfast together every Sunday."
+        },
+        {
+          "id": "s15",
+          "text": "Without a screen between us, I would hardly know what her kitchen looks like."
+        },
+        {
+          "id": "s16",
+          "text": "At the same time, I've sat at tables where everyone was looking at a phone and nobody was talking."
+        },
+        {
+          "id": "s17",
+          "text": "The same device that brings one family together can quietly pull another one apart."
+        },
+        {
+          "id": "s18",
+          "text": "Schools face a similar problem, since a tablet can be both a library and a distraction."
+        },
+        {
+          "id": "s19",
+          "text": "These examples suggest that simple rules often work better than a complete ban."
+        }
+      ]
+    },
+    {
+      "id": "look-to-the-future",
+      "title": "Look to the future",
+      "sentences": [
+        {
+          "id": "s20",
+          "text": "It's impossible to predict exactly how artificial intelligence will change the way we work."
+        },
+        {
+          "id": "s21",
+          "text": "Some jobs will undoubtedly disappear, while others that we can't even imagine will be created."
+        },
+        {
+          "id": "s22",
+          "text": "The real question is whether everyone will benefit, or only those who can afford it."
+        },
+        {
+          "id": "s23",
+          "text": "For this reason, I believe governments should invest in education rather than try to stop progress."
+        },
+        {
+          "id": "s24",
+          "text": "Companies, for their part, ought to explain clearly what they do with our data."
+        },
+        {
+          "id": "s25",
+          "text": "You may disagree with me, but doing nothing would be the riskiest choice of all."
+        },
+        {
+          "id": "s26",
+          "text": "If we teach children to question what they see online, they will be far better prepared than we were."
+        },
+        {
+          "id": "s27",
+          "text": "In conclusion, technology will shape our future, but it's up to us to decide in which direction."
         }
       ]
     }

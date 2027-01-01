@@ -1,78 +1,88 @@
-# SayReady Scene library
+# Practice English with your own words, in any voice
 
-The Scenes that [MyNewWish](https://github.com/MyNewWish) publishes for the app SayReady. A Scene is several short texts that tell one story, to practice speaking English.
+[SayReady](https://apps.mynewwish.com/sayready/) is an app for practicing spoken English. Practice what you will really say: a job interview, a visit to the doctor, your own presentation. It is coming soon to the App Store and Google Play.
 
-- [`library/`](library) has the Scenes, one folder for each
-- [`builtin/`](builtin) has the Scenes that are built into the app. It works like `library/`, but is never published. `npm run build:app` packs it into `build-app/`
-- [`FORMAT.md`](FORMAT.md) describes the files, also for your own library
-- [`examples/`](examples/README.md) has right and wrong files with the expected answer, for everybody who writes a program that reads them
-- [`tools/`](tools) has the check and the publishing
+Each practice is a **Scene**: short texts that together tell one story. This repository has free Scenes for the app, and everything you need to make and share your own.
 
-## Check your changes
+- **Any situation.** If you can write it in English, you can practice it
+- **Any voice.** Use your phone's voice, a computer voice or a recording
+- **Yours to share.** Send a Scene as one `.sayready` file, or publish a whole library
 
-You need [Node.js](https://nodejs.org) 24 or newer, and nothing else:
+## Make a Scene with an AI agent
 
-```
-npm run check
-```
+Use an agent that can create files, such as Claude Code.
 
-It names every file and field that is wrong, and how to make it right. Every pull request runs the same check, and also compares with the last release.
+1. **Ask for your Scene.** Change the first line to your situation:
 
-## Add a Scene
+   ```
+   Make a SayReady Scene: I return a broken phone to a shop. Level: beginner.
+   Follow https://github.com/MyNewWish/sayready-library/blob/main/FORMAT.md
+   and give me one .sayready file, without voices. Show me all sentences first.
+   ```
 
-Copy a folder in `library/scenes` and change the copy:
+2. **Read the sentences** and ask for changes until they sound like you.
+3. **Import the `.sayready` file** into SayReady and start practicing.
 
-- The name of the folder is the `id`: only `a`–`z`, `0`–`9` and `-`. It never changes. No other Scene has or had it
-- `version` is 1
-- `level` is `beginner`, `intermediate` or `advanced`, and `category` is one from `library/library.json`
-- `purpose` is one line that the user sees under the title. `description` has more words that the search finds
-- 1 to 10 parts, each with 3 to 12 Sentences. A Sentence has at most 25 words and ends in `.`, `?` or `!`
-- Every Sentence has an `id` that is unique in the Scene, such as `s1`
-- `translations/zh-Hans.json` has the same in Simplified Chinese, and the meaning of each Sentence. It's optional, and so is each text in it. Other languages are welcome too
+## Make a Scene without an AI agent
 
-Only add words that you wrote yourself or that are free to share. For a speech or another text, name the source in [`library/SOURCES.md`](library/SOURCES.md).
+You need a text editor and a program that makes zip files.
 
-## Correct a Scene
+1. **Write your sentences.** Save this as `package.json` and change the words:
 
-Change it and make its `version` one higher, also if you only change a translation. A Sentence keeps its `id` when a mistake in it is corrected.
+   ```json
+   {
+     "type": "sayready-package",
+     "format": 1,
+     "id": "return-a-phone",
+     "version": 1,
+     "level": "beginner",
+     "title": "Return a phone",
+     "parts": [
+       {
+         "id": "at-the-shop",
+         "title": "At the shop",
+         "sentences": [
+           { "id": "s1", "text": "Hi, I bought this phone last week." },
+           { "id": "s2", "text": "The screen doesn't work." },
+           { "id": "s3", "text": "Can I get my money back?" }
+         ]
+       }
+     ]
+   }
+   ```
 
-## Remove a Scene
+   Give each Scene its own `id`, and each sentence a different one.
 
-Delete its folder, and add its `id` to `library/removed.json`. Users who have it keep it.
+2. **Zip the file** and rename the zip to `return-a-phone-1.sayready`. If you can't see the ending `.zip`, turn on file name extensions first.
+3. **Import the `.sayready` file** into SayReady and start practicing.
 
-## Recorded voices
+## Add a voice
 
-All voices are in [`library/voices.json`](library/voices.json), with their model, accent, gender, license and source. Each has one preview in `library/voices`, for all Scenes.
+A Scene without a voice uses the voice of your phone. To add another one, put two files into a folder named `voices` next to `package.json`:
 
-Computer voices are added, made and checked by [`voices.py`](tools/voices.py). A published Scene has one package for each of its voices and one without, so users load only the voice that they choose.
+- one sound with all sentences, such as `voices/anna.m4a`
+- `voices/anna.json`, which says when each sentence starts and ends
 
-Sounds from people go into `voices/<voice id>.m4a`, all Sentences in one file: AAC, mono, about 32 kbit/s. `voices/<voice id>.json` says when each Sentence starts and ends, see `FORMAT.md`. Only from people who agreed in writing, or from a computer voice whose license allows sharing. The check can't see that, so say in your pull request which one it is, and add it to `voices.json`.
+Then add the voice to `package.json` and zip everything again. [The format](FORMAT.md#voices) shows each file. An AI agent can write the times and the package for you if you give it the recording.
 
-## Your own library
+**Before you share a voice:** a recording needs the written consent of the person who speaks, and a computer voice needs a license that allows sharing.
 
-You don't need this repository for that. Put your packages and an `index.json` on any web server with HTTPS, or in the releases of your own GitHub repository. This makes all files from a folder like `library/`:
+## Share your Scenes
 
-```
-node tools/library.ts publish <your folder> --to <folder for releases>
-```
+**One Scene:** send the `.sayready` file to anyone who has SayReady.
 
-It uses the stricter rules of this library, which `FORMAT.md` lists at its end.
+**A whole library:** put your Scenes online, and others can add its address in SayReady.
 
-## Publish
+1. Put your `.sayready` files and an `index.json` that lists them in one folder. [The format](FORMAT.md#library) shows how to write it, or ask your AI agent.
+2. Upload them to a web server with HTTPS, or to a release of your own public GitHub repository.
+3. Share the address of the folder or of the GitHub repository.
 
-Only for MyNewWish, and only from the branch `release`: merge `main` into `release` with a pull request, then **Actions > Publish > Run workflow** with that branch. It checks everything, packs what is new or changed, and uploads only these to a draft. The new index leads to all other files where they are, in older releases. The draft becomes the latest release only when everything is there. Then it loads the new files from their address and compares size and checksum, and looks whether the older ones are still there:
+For many Scenes, [the tools here](DEVELOPER.md#your-own-library) check them and make all these files for you.
 
-`https://github.com/MyNewWish/sayready-library/releases/latest/download/index.json`
+## Good to know
 
-Installed apps use this address, so this repository is never renamed or deleted, **no release is ever deleted**, and only this action makes releases. One release holds at most 1,000 new files, and the library can have more than that.
+- [All rules and limits of the format](FORMAT.md)
+- [Scenes you can learn from](library/scenes)
+- [Add a Scene to this library, or work on its tools](DEVELOPER.md)
 
-## Work on the tools
-
-`npm ci`, then `npm test`, `npm run typecheck` and `python -m unittest discover tests`. `npm run build` packs everything into `build/` to look at, without publishing.
-
-With an AI agent, start with [`AGENTS.md`](AGENTS.md). Its skill `scene-package` leads you from a topic to a published Scene.
-
-## Licenses
-
-- The code in `tools`, `tests` and `examples/make.ts`: [GPL v3](LICENSE)
-- Everything else: [CC BY-SA 4.0](LICENSE-CONTENT), by MyNewWish. In a Scene whose `license` is "Public domain", that is for the English words of the speech; its translations and descriptions are CC BY-SA 4.0 too
+Scenes and other content here are under [CC BY-SA 4.0](LICENSE-CONTENT) and the code is under [GPL v3](LICENSE). [Details](DEVELOPER.md#licenses)

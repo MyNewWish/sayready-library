@@ -2,7 +2,7 @@
   "type": "sayready-package",
   "format": 1,
   "id": "at-the-supermarket",
-  "version": 1,
+  "version": 2,
   "level": "beginner",
   "category": "daily-life",
   "title": "At the supermarket",
@@ -68,6 +68,78 @@
         {
           "id": "s12",
           "text": "Thank you, have a nice day!"
+        }
+      ]
+    },
+    {
+      "id": "take-something-back",
+      "title": "Take something back",
+      "sentences": [
+        {
+          "id": "s13",
+          "text": "Hello, I bought this milk here yesterday, but it smells bad."
+        },
+        {
+          "id": "s14",
+          "text": "I opened it this morning and couldn't drink it."
+        },
+        {
+          "id": "s15",
+          "text": "I still have the receipt in my bag."
+        },
+        {
+          "id": "s16",
+          "text": "Can I have my money back, or can I take a new one?"
+        },
+        {
+          "id": "s17",
+          "text": "I also bought the wrong coffee, and I haven't opened it."
+        },
+        {
+          "id": "s18",
+          "text": "My husband likes the one in the green box."
+        },
+        {
+          "id": "s19",
+          "text": "Thank you for your help, that was very quick."
+        }
+      ]
+    },
+    {
+      "id": "order-from-home",
+      "title": "Order from home",
+      "sentences": [
+        {
+          "id": "s20",
+          "text": "Can you bring the food to my house if I order online?"
+        },
+        {
+          "id": "s21",
+          "text": "I live near the school, about ten minutes from here."
+        },
+        {
+          "id": "s22",
+          "text": "I work all day, so the evening is best for me."
+        },
+        {
+          "id": "s23",
+          "text": "How much do I have to pay if you bring it?"
+        },
+        {
+          "id": "s24",
+          "text": "Please call me when you are in front of the house."
+        },
+        {
+          "id": "s25",
+          "text": "What happens if I'm not at home when the driver comes?"
+        },
+        {
+          "id": "s26",
+          "text": "You can leave the bags with my neighbor on the first floor."
+        },
+        {
+          "id": "s27",
+          "text": "This is much easier for me than carrying everything home."
         }
       ]
     }

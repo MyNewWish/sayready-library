@@ -4,7 +4,7 @@ Claude suggested the levels and wrote the Chinese titles of the parts and the me
 
 | Scene | Level | Why | Level checked | Chinese checked |
 |---|---|---|---|---|
-| `everyday-basics` | beginner | Very short Sentences with the most common words | yes | yes |
+| `everyday-basics` | beginner | Short Sentences with the most common words | yes | yes |
 | `at-the-hair-salon` | intermediate | Everyday words, but longer Sentences and polite requests | yes | yes |
 | `interview-for-a-new-job` | intermediate | Everyday words, but telling a story in the past and negotiating politely | yes | yes |
 | `talk-to-your-professor` | intermediate | Polite indirect questions and words from university | yes | yes |
