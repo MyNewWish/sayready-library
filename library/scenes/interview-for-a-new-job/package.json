@@ -2,12 +2,12 @@
   "type": "sayready-package",
   "format": 1,
   "id": "interview-for-a-new-job",
-  "version": 1,
+  "version": 2,
   "level": "intermediate",
   "category": "work",
   "title": "Interview for a new job",
-  "purpose": "Talk about your experience and agree on the next steps",
-  "description": "Job interview, hiring, recruiter, application, career change, strengths, experience, salary, pay, start date",
+  "purpose": "Talk about your experience, agree on the details and start the job",
+  "description": "Job interview, hiring, recruiter, application, career change, strengths, experience, salary, pay, start date, job offer, contract, first day",
   "author": "MyNewWish",
   "license": "CC BY-SA 4.0",
   "parts": [
@@ -98,6 +98,78 @@
         {
           "id": "s18",
           "text": "When will you make your decision?"
+        }
+      ]
+    },
+    {
+      "id": "accept-the-offer",
+      "title": "Accept the offer",
+      "sentences": [
+        {
+          "id": "s19",
+          "text": "Thank you for calling, I've been hoping to hear from you all week."
+        },
+        {
+          "id": "s20",
+          "text": "That's wonderful news, and I'm very happy to accept the offer."
+        },
+        {
+          "id": "s21",
+          "text": "Before I sign the contract, I have two short questions about it."
+        },
+        {
+          "id": "s22",
+          "text": "Does the salary include extra pay when I have to work on weekends?"
+        },
+        {
+          "id": "s23",
+          "text": "I've already booked a vacation in May, so would it be possible to keep it?"
+        },
+        {
+          "id": "s24",
+          "text": "Could you send me everything in writing, so I can read it carefully tonight?"
+        },
+        {
+          "id": "s25",
+          "text": "I'll tell my boss tomorrow morning and send you the signed contract by Friday."
+        }
+      ]
+    },
+    {
+      "id": "start-the-new-job",
+      "title": "Start the new job",
+      "sentences": [
+        {
+          "id": "s26",
+          "text": "Good morning, today is my first day, and I'm supposed to meet the team leader."
+        },
+        {
+          "id": "s27",
+          "text": "It's nice to finally meet everyone after all those phone calls and messages."
+        },
+        {
+          "id": "s28",
+          "text": "In my last job I planned deliveries, so some of this already looks familiar."
+        },
+        {
+          "id": "s29",
+          "text": "Could you show me once more how to enter a new order into the system?"
+        },
+        {
+          "id": "s30",
+          "text": "I'm going to take notes, so I don't have to ask you the same thing twice."
+        },
+        {
+          "id": "s31",
+          "text": "Who should I talk to if a customer calls and I don't know the answer?"
+        },
+        {
+          "id": "s32",
+          "text": "Do you usually have lunch together, or does everybody take a break at a different time?"
+        },
+        {
+          "id": "s33",
+          "text": "It was a lot to learn in one day, but I already feel welcome here."
         }
       ]
     }

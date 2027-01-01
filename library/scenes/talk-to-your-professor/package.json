@@ -2,12 +2,12 @@
   "type": "sayready-package",
   "format": 1,
   "id": "talk-to-your-professor",
-  "version": 1,
+  "version": 2,
   "level": "intermediate",
   "category": "study",
   "title": "Talk to your professor",
-  "purpose": "Ask for help with a paper, and for more time to finish it",
-  "description": "University, college, office hours, teacher, essay, paper, deadline, extension, grade, feedback",
+  "purpose": "Ask for help with a paper, for more time, and for a letter",
+  "description": "University, college, office hours, teacher, essay, paper, deadline, extension, grade, feedback, recommendation letter, study abroad",
   "author": "MyNewWish",
   "license": "CC BY-SA 4.0",
   "parts": [
@@ -98,6 +98,78 @@
         {
           "id": "s18",
           "text": "That helps me a lot for the next paper."
+        }
+      ]
+    },
+    {
+      "id": "ask-for-a-letter",
+      "title": "Ask for a letter",
+      "sentences": [
+        {
+          "id": "s19",
+          "text": "I enjoyed your class so much that I've decided to continue studying history."
+        },
+        {
+          "id": "s20",
+          "text": "I'm applying for a program abroad, and I need a letter from one of my professors."
+        },
+        {
+          "id": "s21",
+          "text": "Would you be willing to write one for me, since you know my work best?"
+        },
+        {
+          "id": "s22",
+          "text": "The letter has to arrive by the end of next month, so there is still some time."
+        },
+        {
+          "id": "s23",
+          "text": "I can send you my grades, my final paper, and a short description of the program."
+        },
+        {
+          "id": "s24",
+          "text": "It would help me if you could mention how much my writing has improved."
+        },
+        {
+          "id": "s25",
+          "text": "I know how busy you are, so please tell me if it's too much."
+        }
+      ]
+    },
+    {
+      "id": "talk-about-the-future",
+      "title": "Talk about the future",
+      "sentences": [
+        {
+          "id": "s26",
+          "text": "I have good news, because they accepted me, and I wanted you to be the first to know."
+        },
+        {
+          "id": "s27",
+          "text": "I'm sure your letter made a big difference, and I can't thank you enough."
+        },
+        {
+          "id": "s28",
+          "text": "To be honest, I'm excited, but I'm also worried about studying so far from home."
+        },
+        {
+          "id": "s29",
+          "text": "Did you ever study in another country when you were a student?"
+        },
+        {
+          "id": "s30",
+          "text": "What would you pay attention to if you were choosing your classes again?"
+        },
+        {
+          "id": "s31",
+          "text": "I haven't decided yet whether I want to teach or work in a museum later."
+        },
+        {
+          "id": "s32",
+          "text": "May I write to you from time to time and tell you how things are going?"
+        },
+        {
+          "id": "s33",
+          "text": "Thank you for believing in me, even when my first paper wasn't very good."
         }
       ]
     }

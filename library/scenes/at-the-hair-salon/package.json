@@ -2,12 +2,12 @@
   "type": "sayready-package",
   "format": 1,
   "id": "at-the-hair-salon",
-  "version": 1,
+  "version": 2,
   "level": "intermediate",
   "category": "daily-life",
   "title": "At the hair salon",
   "purpose": "Explain the haircut you want, and fix it if it goes wrong",
-  "description": "Haircut, hairdresser, barber, stylist, appointment, trim, shorter, color, bangs, tip",
+  "description": "Haircut, hairdresser, barber, stylist, appointment, trim, shorter, color, bangs, tip, reschedule, shampoo",
   "author": "MyNewWish",
   "license": "CC BY-SA 4.0",
   "parts": [
@@ -98,6 +98,78 @@
         {
           "id": "s18",
           "text": "Can I book the next appointment with you right away?"
+        }
+      ]
+    },
+    {
+      "id": "change-the-appointment",
+      "title": "Change the appointment",
+      "sentences": [
+        {
+          "id": "s19",
+          "text": "Hello, I have an appointment on Thursday, but I'm afraid I can't make it."
+        },
+        {
+          "id": "s20",
+          "text": "Something has come up at work, and I won't get out before seven."
+        },
+        {
+          "id": "s21",
+          "text": "Could we move it to the following week, if you still have time then?"
+        },
+        {
+          "id": "s22",
+          "text": "I'd like to have the same stylist as last time, because she did a wonderful job."
+        },
+        {
+          "id": "s23",
+          "text": "If she's not working that day, I'd rather wait until she's back."
+        },
+        {
+          "id": "s24",
+          "text": "This time I'm also thinking about a new color, so we may need more time."
+        },
+        {
+          "id": "s25",
+          "text": "Could you send me a message the day before, so that I don't forget?"
+        }
+      ]
+    },
+    {
+      "id": "try-a-new-color",
+      "title": "Try a new color",
+      "sentences": [
+        {
+          "id": "s26",
+          "text": "I've never colored my hair before, so I'm a little nervous about it."
+        },
+        {
+          "id": "s27",
+          "text": "I'd like something natural that is only a bit lighter than my own color."
+        },
+        {
+          "id": "s28",
+          "text": "How long does the color last, and how often would I have to come back?"
+        },
+        {
+          "id": "s29",
+          "text": "My skin is quite sensitive, so could you test it on a small spot first?"
+        },
+        {
+          "id": "s30",
+          "text": "The water is a little too hot, could you make it cooler, please?"
+        },
+        {
+          "id": "s31",
+          "text": "Wow, it's darker than I imagined, but I really like how it shines."
+        },
+        {
+          "id": "s32",
+          "text": "Which shampoo should I use at home to keep it looking like this?"
+        },
+        {
+          "id": "s33",
+          "text": "I can't wait to show my friends, because nobody knows that I'm here!"
         }
       ]
     }

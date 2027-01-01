@@ -2,12 +2,12 @@
   "type": "sayready-package",
   "format": 1,
   "id": "everyday-basics",
-  "version": 1,
+  "version": 2,
   "level": "beginner",
   "category": "daily-life",
   "title": "Everyday basics",
-  "purpose": "Say simple things about clothes, food, your home and getting around",
-  "description": "Beginner, first words, clothing, shopping, size, food, eating, drinks, breakfast, housing, house, rent, rooms, transportation, transport, bus, train, taxi, directions",
+  "purpose": "Talk simply about clothes, food, home, getting around, family and health",
+  "description": "Beginner, first words, clothing, shopping, size, food, eating, drinks, breakfast, housing, house, rent, rooms, transportation, transport, bus, train, taxi, directions, family, friends, birthday, party, health, doctor, medicine",
   "author": "MyNewWish",
   "license": "CC BY-SA 4.0",
   "parts": [
@@ -192,6 +192,78 @@
         {
           "id": "s40",
           "text": "I ride my bike when the weather is nice."
+        }
+      ]
+    },
+    {
+      "id": "family-and-friends",
+      "title": "Family and friends",
+      "sentences": [
+        {
+          "id": "s41",
+          "text": "My parents live far away, so I call them every weekend."
+        },
+        {
+          "id": "s42",
+          "text": "I have an older brother, and he has two little girls."
+        },
+        {
+          "id": "s43",
+          "text": "My best friend is very funny, and she always makes me laugh."
+        },
+        {
+          "id": "s44",
+          "text": "We went to the same school when we were children."
+        },
+        {
+          "id": "s45",
+          "text": "It's my mother's birthday tomorrow, and I still need a present."
+        },
+        {
+          "id": "s46",
+          "text": "Do you want to come to our party on Saturday evening?"
+        },
+        {
+          "id": "s47",
+          "text": "You can bring your children, because we have a big garden."
+        },
+        {
+          "id": "s48",
+          "text": "Thank you for the flowers, they are beautiful!"
+        }
+      ]
+    },
+    {
+      "id": "health",
+      "title": "Health",
+      "sentences": [
+        {
+          "id": "s49",
+          "text": "I don't feel well today, so I want to stay in bed."
+        },
+        {
+          "id": "s50",
+          "text": "My head hurts, and I didn't sleep much last night."
+        },
+        {
+          "id": "s51",
+          "text": "I think you should drink some water and rest."
+        },
+        {
+          "id": "s52",
+          "text": "Is there a doctor near here who is open today?"
+        },
+        {
+          "id": "s53",
+          "text": "I fell on the stairs, and now my arm hurts."
+        },
+        {
+          "id": "s54",
+          "text": "You have to take this medicine three times a day."
+        },
+        {
+          "id": "s55",
+          "text": "I feel much better now, but I'm still a little tired."
         }
       ]
     }
