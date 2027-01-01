@@ -2,7 +2,7 @@
   "type": "sayready-package",
   "format": 1,
   "id": "at-the-doctor",
-  "version": 1,
+  "version": 2,
   "level": "intermediate",
   "category": "daily-life",
   "title": "At the doctor",
@@ -68,6 +68,78 @@
         {
           "id": "s12",
           "text": "Could you write that down for me, please?"
+        }
+      ]
+    },
+    {
+      "id": "at-the-pharmacy",
+      "title": "At the pharmacy",
+      "sentences": [
+        {
+          "id": "s13",
+          "text": "My doctor gave me this prescription, and I'd like to pick up the medicine."
+        },
+        {
+          "id": "s14",
+          "text": "Do I have to wait, or should I come back later this afternoon?"
+        },
+        {
+          "id": "s15",
+          "text": "The doctor said I should take one pill in the morning and one at night."
+        },
+        {
+          "id": "s16",
+          "text": "What should I do if I forget to take one of them?"
+        },
+        {
+          "id": "s17",
+          "text": "Will this medicine make me tired, and is it safe to drive?"
+        },
+        {
+          "id": "s18",
+          "text": "I'd also like something for my throat that doesn't contain any sugar."
+        },
+        {
+          "id": "s19",
+          "text": "Could you explain the instructions to me, because the print is very small?"
+        }
+      ]
+    },
+    {
+      "id": "see-the-doctor-again",
+      "title": "See the doctor again",
+      "sentences": [
+        {
+          "id": "s20",
+          "text": "You asked me to come back if I wasn't better after a week."
+        },
+        {
+          "id": "s21",
+          "text": "The cough has almost gone, but I still feel weak when I climb the stairs."
+        },
+        {
+          "id": "s22",
+          "text": "I took all the pills, although they gave me a bit of a stomachache."
+        },
+        {
+          "id": "s23",
+          "text": "I've been sleeping badly because I keep waking up in the middle of the night."
+        },
+        {
+          "id": "s24",
+          "text": "Do you think I need a blood test, or should we wait a little longer?"
+        },
+        {
+          "id": "s25",
+          "text": "When will I get the results, and will someone call me?"
+        },
+        {
+          "id": "s26",
+          "text": "I'll try to drink more water and get some rest, as you suggested."
+        },
+        {
+          "id": "s27",
+          "text": "I feel much calmer now that you've explained everything so clearly."
         }
       ]
     }

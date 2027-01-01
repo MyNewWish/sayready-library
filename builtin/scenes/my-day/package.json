@@ -2,7 +2,7 @@
   "type": "sayready-package",
   "format": 1,
   "id": "my-day",
-  "version": 1,
+  "version": 2,
   "level": "beginner",
   "category": "daily-life",
   "title": "My day",
@@ -68,6 +68,78 @@
         {
           "id": "s12",
           "text": "Let's stay home and watch a movie."
+        }
+      ]
+    },
+    {
+      "id": "a-different-day",
+      "title": "A different day",
+      "sentences": [
+        {
+          "id": "s13",
+          "text": "Yesterday was a strange day, because I woke up very late."
+        },
+        {
+          "id": "s14",
+          "text": "I didn't hear my alarm, so I had no time for breakfast."
+        },
+        {
+          "id": "s15",
+          "text": "I ran to the station, but the train was already gone."
+        },
+        {
+          "id": "s16",
+          "text": "I called my boss and told her that I was late."
+        },
+        {
+          "id": "s17",
+          "text": "She was very nice and said it was no problem."
+        },
+        {
+          "id": "s18",
+          "text": "At lunch I found out that my phone was still at home."
+        },
+        {
+          "id": "s19",
+          "text": "In the evening I was so tired that I went to bed at eight."
+        }
+      ]
+    },
+    {
+      "id": "plans-for-next-week",
+      "title": "Plans for next week",
+      "sentences": [
+        {
+          "id": "s20",
+          "text": "Next week I want to go to bed earlier and sleep more."
+        },
+        {
+          "id": "s21",
+          "text": "On Monday I have to work, but I'm free in the afternoon."
+        },
+        {
+          "id": "s22",
+          "text": "I'm going to clean the kitchen and wash my clothes."
+        },
+        {
+          "id": "s23",
+          "text": "My friend and I go swimming every Wednesday after work."
+        },
+        {
+          "id": "s24",
+          "text": "If the weather is nice, we will ride our bikes to the lake."
+        },
+        {
+          "id": "s25",
+          "text": "If it's cold and windy, we will stay inside and play games."
+        },
+        {
+          "id": "s26",
+          "text": "On Friday I'm going to cook a big dinner for my family."
+        },
+        {
+          "id": "s27",
+          "text": "What is your favorite day of the week, and why?"
         }
       ]
     }
