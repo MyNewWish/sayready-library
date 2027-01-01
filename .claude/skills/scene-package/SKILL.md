@@ -5,7 +5,7 @@ description: Scene package work in the SayReady library, from topic to release. 
 
 # Scene package
 
-New Scene: do all steps. Changed Scene: make its `version` one higher if it's in the last release and more than a new voice changes, then start at the step that fits. Removed Scene: README, "Remove a Scene", then step 6. Publishing: [`RELEASE.md`](RELEASE.md).
+New Scene: do all steps. Changed Scene: make its `version` one higher if it's in the last release and more than a new voice changes, then start at the step that fits. Removed Scene: `DEVELOPER.md`, "Remove a Scene", then step 6. Publishing: [`RELEASE.md`](RELEASE.md).
 
 Work on a branch from the newest `main`.
 
@@ -17,7 +17,7 @@ Done when the user has agreed to: topic, level, category, titles of the parts, a
 
 ## 2. Write the folder
 
-Write `package.json` and `translations/zh-Hans.json`, with a meaning for every part and Sentence. The rules are in README, "Add a Scene". Leave `voices` out for now. Beyond the rules:
+Write `package.json` and `translations/zh-Hans.json`, with a meaning for every part and Sentence. The rules are in `DEVELOPER.md`, "Add a Scene". Leave `voices` out for now. Beyond the rules:
 
 - A Sentence is something a learner would really say, and fits the level. Beginner: at most about 10 words, one idea
 - The parts tell one story, in order
