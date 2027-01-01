@@ -2,7 +2,7 @@
   "type": "sayready-package",
   "format": 1,
   "id": "disagree-in-a-meeting",
-  "version": 1,
+  "version": 2,
   "level": "advanced",
   "category": "work",
   "title": "Disagree in a meeting",
@@ -68,6 +68,78 @@
         {
           "id": "s12",
           "text": "I appreciate how openly we've been able to discuss this."
+        }
+      ]
+    },
+    {
+      "id": "review-the-results",
+      "title": "Review the results",
+      "sentences": [
+        {
+          "id": "s13",
+          "text": "Three months ago we agreed to start small, so let's look at what we've learned since then."
+        },
+        {
+          "id": "s14",
+          "text": "On the whole, the customers were satisfied, although quite a few found the first steps confusing."
+        },
+        {
+          "id": "s15",
+          "text": "I have to admit that the supplier performed far better than I had feared."
+        },
+        {
+          "id": "s16",
+          "text": "That said, we shouldn't ignore the fact that costs rose faster than we had planned."
+        },
+        {
+          "id": "s17",
+          "text": "If I'm reading this correctly, most of the delays happened before the product was even shipped."
+        },
+        {
+          "id": "s18",
+          "text": "Before we blame anyone, I'd like to understand what caused them in the first place."
+        },
+        {
+          "id": "s19",
+          "text": "Could you walk us through the numbers again, leaving out the first two weeks?"
+        }
+      ]
+    },
+    {
+      "id": "agree-on-the-next-steps",
+      "title": "Agree on the next steps",
+      "sentences": [
+        {
+          "id": "s20",
+          "text": "Given what we've just heard, I'm in favor of moving ahead, but not at full speed."
+        },
+        {
+          "id": "s21",
+          "text": "I understand the pressure to launch early, yet a rushed start could cost us more in the end."
+        },
+        {
+          "id": "s22",
+          "text": "What would it take for you to feel comfortable with a launch in the fall?"
+        },
+        {
+          "id": "s23",
+          "text": "If we hired two more people for support, would that address your main concern?"
+        },
+        {
+          "id": "s24",
+          "text": "I'm willing to give up the extra features as long as the quality doesn't suffer."
+        },
+        {
+          "id": "s25",
+          "text": "Let's put one person in charge, so that nothing falls through the cracks."
+        },
+        {
+          "id": "s26",
+          "text": "To sum up, we'll fix the first steps, watch the costs, and meet again in two weeks."
+        },
+        {
+          "id": "s27",
+          "text": "We didn't agree on everything today, but the plan is stronger because we spoke up."
         }
       ]
     }

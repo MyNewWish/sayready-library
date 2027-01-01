@@ -2,7 +2,7 @@
   "type": "sayready-package",
   "format": 1,
   "id": "meet-new-people",
-  "version": 1,
+  "version": 2,
   "level": "beginner",
   "category": "social",
   "title": "Meet new people",
@@ -68,6 +68,78 @@
         {
           "id": "s12",
           "text": "Here is my phone number."
+        }
+      ]
+    },
+    {
+      "id": "meet-for-coffee",
+      "title": "Meet for coffee",
+      "sentences": [
+        {
+          "id": "s13",
+          "text": "Hi, it's good to see you again, please sit down."
+        },
+        {
+          "id": "s14",
+          "text": "I'm sorry I'm late, but my bus didn't come."
+        },
+        {
+          "id": "s15",
+          "text": "This is my favorite cafe because it's quiet and the cake is good."
+        },
+        {
+          "id": "s16",
+          "text": "How long have you lived here, and do you like it?"
+        },
+        {
+          "id": "s17",
+          "text": "I didn't know anyone when I came here, and that was hard."
+        },
+        {
+          "id": "s18",
+          "text": "Now I know my neighbors, and they are very kind to me."
+        },
+        {
+          "id": "s19",
+          "text": "What do you like to do when you have a free day?"
+        },
+        {
+          "id": "s20",
+          "text": "I play football in the park every Sunday, so come and join us."
+        }
+      ]
+    },
+    {
+      "id": "stay-in-touch",
+      "title": "Stay in touch",
+      "sentences": [
+        {
+          "id": "s21",
+          "text": "I had a great time today, and I hope we can meet again."
+        },
+        {
+          "id": "s22",
+          "text": "Please speak a little more slowly, because I want to understand everything."
+        },
+        {
+          "id": "s23",
+          "text": "You can help me with my English, and I can teach you Chinese."
+        },
+        {
+          "id": "s24",
+          "text": "My sister is visiting me next week, and I want you to meet her."
+        },
+        {
+          "id": "s25",
+          "text": "We are going to cook dinner together on Saturday evening."
+        },
+        {
+          "id": "s26",
+          "text": "Would you like to come and bring a friend?"
+        },
+        {
+          "id": "s27",
+          "text": "I will send you a message with my address tonight."
         }
       ]
     }

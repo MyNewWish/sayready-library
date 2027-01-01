@@ -2,7 +2,7 @@
   "type": "sayready-package",
   "format": 1,
   "id": "make-plans-with-friends",
-  "version": 1,
+  "version": 2,
   "level": "intermediate",
   "category": "social",
   "title": "Make plans with friends",
@@ -68,6 +68,78 @@
         {
           "id": "s12",
           "text": "I'm glad we finally found a time."
+        }
+      ]
+    },
+    {
+      "id": "meet-at-the-restaurant",
+      "title": "Meet at the restaurant",
+      "sentences": [
+        {
+          "id": "s13",
+          "text": "I'm sorry to keep you waiting, but I couldn't find anywhere to park."
+        },
+        {
+          "id": "s14",
+          "text": "You look great, and I can't believe we haven't seen each other since summer!"
+        },
+        {
+          "id": "s15",
+          "text": "Everything on the menu sounds delicious, so I have no idea what to choose."
+        },
+        {
+          "id": "s16",
+          "text": "Why don't we order a few different dishes and share them?"
+        },
+        {
+          "id": "s17",
+          "text": "You were right about this place, because the food is amazing."
+        },
+        {
+          "id": "s18",
+          "text": "Put your money away, because it's my turn to pay this time."
+        },
+        {
+          "id": "s19",
+          "text": "We should do this more often instead of waiting for a special occasion."
+        }
+      ]
+    },
+    {
+      "id": "plan-a-trip-together",
+      "title": "Plan a trip together",
+      "sentences": [
+        {
+          "id": "s20",
+          "text": "I've been thinking about renting a little house by the lake in the spring."
+        },
+        {
+          "id": "s21",
+          "text": "If six of us go, it won't cost much more than a night out."
+        },
+        {
+          "id": "s22",
+          "text": "I'd love to come, but I have to ask for a day off first."
+        },
+        {
+          "id": "s23",
+          "text": "Some of us could drive up on Friday, and the others could follow on Saturday."
+        },
+        {
+          "id": "s24",
+          "text": "I don't mind cooking, as long as somebody else does the dishes."
+        },
+        {
+          "id": "s25",
+          "text": "Let's make a list so that we don't forget anything important."
+        },
+        {
+          "id": "s26",
+          "text": "Can everyone let me know by Wednesday, so I can book the house?"
+        },
+        {
+          "id": "s27",
+          "text": "Even if it rains the whole time, I'm sure we'll have fun."
         }
       ]
     }

@@ -2,7 +2,7 @@
   "type": "sayready-package",
   "format": 1,
   "id": "a-journey-that-went-wrong",
-  "version": 1,
+  "version": 2,
   "level": "advanced",
   "category": "travel",
   "title": "A journey that went wrong",
@@ -68,6 +68,78 @@
         {
           "id": "s12",
           "text": "I wouldn't have missed that experience for the world."
+        }
+      ]
+    },
+    {
+      "id": "go-back-to-the-village",
+      "title": "Go back to the village",
+      "sentences": [
+        {
+          "id": "s13",
+          "text": "A year later, I found myself on the same train, heading for the very same village."
+        },
+        {
+          "id": "s14",
+          "text": "This time I had packed a raincoat, a flashlight, and far more food than I could possibly eat."
+        },
+        {
+          "id": "s15",
+          "text": "I had been meaning to thank the farmer properly, but I had never even asked for his name."
+        },
+        {
+          "id": "s16",
+          "text": "All I could remember was a red truck and a dog that refused to stop barking."
+        },
+        {
+          "id": "s17",
+          "text": "I was about to knock on yet another door when I heard that unmistakable bark behind me."
+        },
+        {
+          "id": "s18",
+          "text": "He recognized me at once and burst out laughing before I could say a word."
+        },
+        {
+          "id": "s19",
+          "text": "What was supposed to be a short visit turned into a dinner that lasted until midnight."
+        }
+      ]
+    },
+    {
+      "id": "pass-on-your-advice",
+      "title": "Pass on your advice",
+      "sentences": [
+        {
+          "id": "s20",
+          "text": "Whenever friends ask me for travel advice, I end up telling them this story."
+        },
+        {
+          "id": "s21",
+          "text": "No matter how carefully you plan, something is bound to go wrong sooner or later."
+        },
+        {
+          "id": "s22",
+          "text": "What matters is not avoiding every problem, but staying calm when one comes along."
+        },
+        {
+          "id": "s23",
+          "text": "Had everything gone smoothly that night, I would have forgotten the trip within a month."
+        },
+        {
+          "id": "s24",
+          "text": "Instead, I gained a friend, a good story, and a healthy respect for the weather."
+        },
+        {
+          "id": "s25",
+          "text": "I'm not suggesting that you should set off without a map or a place to stay."
+        },
+        {
+          "id": "s26",
+          "text": "Just leave enough room in your plans for the unexpected, and accept help when it's offered."
+        },
+        {
+          "id": "s27",
+          "text": "After all, the journeys we talk about for years are rarely the ones that went perfectly."
         }
       ]
     }
